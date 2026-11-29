@@ -348,6 +348,22 @@ app.post('/api/webhook', async (req, res) => {
     if (BOT_TOKEN && m && m.chat && /^\/start(@\w+)?(\s|$)/.test(text)) {
       const ref = (text.split(/\s+/)[1] || '').replace(/[^\w-]/g, '').slice(0, 40);
       const url = ref.startsWith('ref_') ? `${WEBAPP_URL}?ref=${ref}` : WEBAPP_URL;
+      if (m.from && m.from.id) {
+        const uid = String(m.from.id);
+        const existing = await getUser(uid);
+        if (!existing) {
+          const s = await getSettings();
+          const refId = ref.replace(/^ref_/, '');
+          const by = refId && refId !== uid && (await getUser(refId)) ? refId : null;
+          const { data } = await db.from('users').insert({
+            tg_id: uid, username: m.from.username || null, first_name: m.from.first_name || null, referred_by: by
+          }).select().maybeSingle();
+          if (data && by) {
+            const bonus = num(s.referral_bonus);
+            await adj(by, { b: bonus, rc: 1, re: bonus }).catch(() => {});
+          }
+        }
+      }
       const r = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
