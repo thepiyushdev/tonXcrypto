@@ -93,7 +93,7 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const usd = (n) => '$' + (+n || 0).toFixed(2);
 const hap = () => { try { tg.HapticFeedback.impactOccurred('light'); } catch (e) {} };
-let S = null, tab = 'mining', F = {}, busy = false;
+let S = null, tab = 'mining', F = {}, busy = false, tapCount = 0;
 
 const ICON = {
   mining: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
@@ -297,13 +297,25 @@ const A = {
     const task = S.tasks.find((x) => x.id == t.dataset.v); if (!task) return;
     if (tg && tg.openLink) tg.openLink(task.url); else window.open(task.url, '_blank');
     t.disabled = true; t.textContent = 'Verifying…';
+    await new Response(() => {}, {status: 200}); // placeholder
     await new Promise((r) => setTimeout(r, 6000));
     await run(null, 'task-complete', { taskId: task.id }, 'Task reward added'); render();
   },
   pay: (t) => run(t, 'deposit-request', { amount: $('#f_amt').value, method: F.dm || 'TON', txHash: $('#f_tx').value }, 'Deposit submitted'),
   wd: (t) => run(t, 'withdraw-request', { amount: $('#f_wamt').value, method: F.wm || 'USDT_BEP20', address: $('#f_addr').value }, 'Withdrawal requested')
 };
+
+// 5th Tap Ad Trigger Logic
 document.addEventListener('click', (e) => {
+  tapCount++;
+  if (tapCount % 5 === 0) {
+    const z = S && S.settings && S.settings.monetag_zone_id;
+    const popFn = z && window['show_' + z];
+    if (typeof popFn === 'function') {
+      try { popFn(); } catch (err) {}
+    }
+  }
+
   const t = e.target.closest('[data-a]');
   if (!t || t.disabled || !A[t.dataset.a]) return;
   hap(); A[t.dataset.a](t);
