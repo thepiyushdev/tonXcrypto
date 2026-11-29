@@ -63,6 +63,14 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;st
 #modal h4{margin:0 0 6px;font-size:18px}#modal p{margin:0 0 16px;color:var(--mut)}
 #modal .acts{display:flex;gap:10px}#modal .acts button{flex:1;min-height:48px;border:0;border-radius:14px;font-weight:700;font-size:16px}
 #m_no{background:#eef2f8;color:var(--txt)}#m_ok{background:var(--blue);color:#fff}
+#splash{position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#2596f3,#0b66d0);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;transition:opacity .5s ease,visibility .5s}
+#splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+#splash .logo{width:104px;height:104px;fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;margin-bottom:10px;filter:drop-shadow(0 0 10px rgba(255,255,255,.8)) drop-shadow(0 0 26px rgba(255,255,255,.4));animation:glow 1.8s ease-in-out infinite}
+@keyframes glow{50%{transform:scale(1.07);filter:drop-shadow(0 0 16px rgba(255,255,255,1)) drop-shadow(0 0 38px rgba(255,255,255,.6))}}
+#splash .t{font-size:32px;font-weight:800;letter-spacing:-.5px}#splash .s{font-size:14px;opacity:.85}
+#splash .bar{width:170px;height:5px;border-radius:9px;background:rgba(255,255,255,.28);overflow:hidden;margin-top:20px}
+#splash .bar i{display:block;height:100%;width:40%;border-radius:9px;background:#fff;animation:ld 1.2s ease-in-out infinite}
+@keyframes ld{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -73,7 +81,8 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;st
 </defs></svg>
 <div id="toast"></div>
 <div id="modal" hidden><div class="box"><h4></h4><p></p><div class="acts"><button id="m_no" type="button">Cancel</button><button id="m_ok" type="button">Confirm</button></div></div></div>
-<div id="app"><div class="glass mut" style="text-align:center;margin-top:35vh">Loading…</div></div>
+<div id="splash"><svg class="logo" viewBox="0 0 56 56" aria-hidden="true"><path d="M8 12h40L28 46z"/><path d="M21 17l14 14M35 17 21 31"/></svg><div class="t">TonXCrypto</div><div class="s">Initializing mining engine…</div><div class="bar"><i></i></div></div>
+<div id="app"></div>
 <nav><div id="nav"></div></nav>
 <script>
 const tg = window.Telegram && Telegram.WebApp;
@@ -303,6 +312,7 @@ document.addEventListener('click', (e) => {
 (async function init() {
   try { S = await api('init'); S.at = Date.now(); render(); }
   catch (e) { $('#app').innerHTML = `<div class="glass" style="margin-top:30vh;text-align:center"><b>Could not load</b><br><small>${esc(e.message)}</small><div style="height:12px"></div><button class="btn" type="button" onclick="location.reload()">Try again</button></div>`; }
+  finally { const sp = $('#splash'); if (sp) { sp.classList.add('hide'); setTimeout(() => sp.remove(), 600); } }
 })();
 </script>
 </body>

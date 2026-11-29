@@ -339,6 +339,32 @@ app.post('/api/admin/withdraw-action', admin, h(async (req) => {
   return { ok: true };
 }));
 
+// ---------- Telegram webhook ----------
+const WEBAPP_URL = process.env.WEBAPP_URL || 'https://ton-xcrypto.vercel.app';
+app.post('/api/webhook', async (req, res) => {
+  try {
+    const m = req.body && req.body.message;
+    const text = m && typeof m.text === 'string' ? m.text.trim() : '';
+    if (BOT_TOKEN && m && m.chat && /^\/start(@\w+)?(\s|$)/.test(text)) {
+      const ref = (text.split(/\s+/)[1] || '').replace(/[^\w-]/g, '').slice(0, 40);
+      const url = ref.startsWith('ref_') ? `${WEBAPP_URL}?ref=${ref}` : WEBAPP_URL;
+      const r = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          chat_id: m.chat.id,
+          text: '⚡ Welcome to TonXCrypto!\n\nClaim your FREE Bronze Mining Card ($0.10/day), complete tasks, and earn daily rewards.',
+          reply_markup: { inline_keyboard: [[{ text: '🚀 Open TonXCrypto', web_app: { url } }]] },
+        }),
+      });
+      if (!r.ok) console.error('[webhook] sendMessage failed', r.status);
+    }
+  } catch (e) {
+    console.error('[webhook]', e.message);
+  }
+  res.sendStatus(200);
+});
+
 // ---------- static ----------
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
