@@ -1,0 +1,352 @@
+const express = require('express');
+const cors = require('cors');
+const path = require('path');
+const crypto = require('crypto');
+const { createClient } = require('@supabase/supabase-js');
+
+// Secrets: environment only. BOT_TOKEN is optional (enables Telegram initData verification).
+const { SUPABASE_URL, SUPABASE_KEY, ADMIN_PASS, BOT_TOKEN } = process.env;
+if (!SUPABASE_URL || !SUPABASE_KEY) console.warn('[tonXcrypto] SUPABASE_URL / SUPABASE_KEY are not set');
+const db = createClient(SUPABASE_URL || 'https://placeholder.supabase.co', SUPABASE_KEY || 'missing', {
+  auth: { persistSession: false },
+});
+
+const DAY = 864e5;
+const CARD_DAYS = 30; // duration of every card
+const CARDS = {
+  copper:   { name: 'Copper',            price: 5,   daily: 0.7,  pct: 14 },
+  ruby:     { name: 'Ruby',              price: 10,  daily: 1.6,  pct: 16 },
+  sapphire: { name: 'Sapphire',          price: 25,  daily: 4.5,  pct: 18 },
+  platinum: { name: 'Platinum Limited',  price: 50,  daily: 10,   pct: 20 },
+  gold:     { name: 'Gold',              price: 100, daily: 22,   pct: 22 },
+  obsidian: { name: 'Obsidian',          price: 250, daily: 60,   pct: 24 },
+  diamond:  { name: 'Diamond',           price: 500, daily: 130,  pct: 26 },
+};
+const DEFAULTS = {
+  id: 1, monetag_zone_id: '', ad_reward: 0.005, daily_ad_limit: 20, min_deposit: 5, min_withdraw: 5,
+  withdraw_fee: 5, referral_bonus: 0.05, referral_commission: 15, bot_username: 'Tonxcryptoo_bot',
+  ton_address: '', ton_qr_url: '', usdt_address: '', usdt_qr_url: '',
+};
+const NUM_KEYS = ['ad_reward', 'daily_ad_limit', 'min_deposit', 'min_withdraw', 'withdraw_fee', 'referral_bonus', 'referral_commission'];
+const TXT_KEYS = ['monetag_zone_id', 'bot_username', 'ton_address', 'ton_qr_url', 'usdt_address', 'usdt_qr_url'];
+
+const num = (v) => Number(v) || 0;
+const r6 = (n) => Math.round(n * 1e6) / 1e6;
+const err = (status, message) => Object.assign(new Error(message), { status });
+const clean = (v, n) => String(v ?? '').trim().slice(0, n);
+
+const app = express();
+app.use(cors());
+app.use(express.json({ limit: '50kb' }));
+
+const h = (fn) => async (req, res) => {
+  try {
+    res.json(await fn(req, res));
+  } catch (e) {
+    if (e.status) return res.status(e.status).json({ error: e.message });
+    if (e.code === '23514') return res.status(400).json({ error: 'Insufficient balance' });
+    console.error(e);
+    res.status(500).json({ error: 'Server error' });
+  }
+};
+
+// ---------- helpers ----------
+function verifyInitData(initData) {
+  if (!initData) return null;
+  const p = new URLSearchParams(initData);
+  const hash = p.get('hash');
+  p.delete('hash');
+  const str = [...p.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, v]) => `${k}=${v}`).join('\n');
+  const key = crypto.createHmac('sha256', 'WebAppData').update(BOT_TOKEN).digest();
+  if (crypto.createHmac('sha256', key).update(str).digest('hex') !== hash) return null;
+  try { return JSON.parse(p.get('user')); } catch { return null; }
+}
+
+function who(req) {
+  const b = req.body || {};
+  if (BOT_TOKEN) {
+    const u = verifyInitData(b.initData);
+    if (!u) throw err(401, 'Invalid Telegram session');
+    return { id: String(u.id), username: u.username || null, first_name: u.first_name || null };
+  }
+  const id = String(b.tgId || '').replace(/[^\w-]/g, '').slice(0, 32);
+  if (!id) throw err(400, 'Missing user');
+  return { id, username: clean(b.username, 64) || null, first_name: clean(b.first_name, 64) || null };
+}
+
+async function getSettings() {
+  const { data } = await db.from('settings').select('*').eq('id', 1).maybeSingle();
+  return { ...DEFAULTS, ...(data || {}) };
+}
+async function getUser(id) {
+  const { data, error } = await db.from('users').select('*').eq('tg_id', id).maybeSingle();
+  if (error) throw error;
+  return data;
+}
+// optimistic lock: fails if another request changed the user meanwhile
+async function saveUser(u, patch) {
+  const { data, error } = await db.from('users').update({ ...patch, ver: u.ver + 1 })
+    .eq('tg_id', u.tg_id).eq('ver', u.ver).select().maybeSingle();
+  if (error) throw error;
+  if (!data) throw err(409, 'Busy, please try again');
+  return data;
+}
+async function adj(id, o) {
+  const { data, error } = await db.rpc('adjust_user', {
+    p_tg: id, p_balance: o.b || 0, p_deposit: o.d || 0, p_total_deposited: o.td || 0,
+    p_total_withdrawn: o.tw || 0, p_ref_count: o.rc || 0, p_ref_earned: o.re || 0,
+  });
+  if (error) throw error;
+  return data;
+}
+const act = (u, text, amt) => [{ t: Date.now(), text, amt: amt ?? null }, ...(u.activity || [])].slice(0, 20);
+const pending = (c, now) => Math.max(0, Math.min(now, c.expires) - c.last) / DAY * c.daily;
+const today = () => new Date().toISOString().slice(0, 10);
+
+async function view(id, extra = {}) {
+  const [u, s, t] = await Promise.all([
+    getUser(id), getSettings(), db.from('tasks').select('*').eq('active', true).order('id'),
+  ]);
+  const now = Date.now();
+  const cards = (u.cards || []).filter((c) => c.last < c.expires);
+  return {
+    user: {
+      tg_id: u.tg_id, username: u.username, first_name: u.first_name,
+      balance: r6(num(u.balance)), deposit_balance: r6(num(u.deposit_balance)),
+      total_deposited: r6(num(u.total_deposited)), total_withdrawn: r6(num(u.total_withdrawn)),
+      referral_count: u.referral_count, referral_earned: r6(num(u.referral_earned)),
+      bronze_claimed: u.bronze_claimed, ads_today: u.ads_date === today() ? u.ads_today : 0,
+      activity: u.activity || [],
+    },
+    cards,
+    daily: r6(cards.filter((c) => c.expires > now).reduce((a, c) => a + c.daily, 0)),
+    pending: r6(cards.reduce((a, c) => a + pending(c, now), 0)),
+    serverTime: now,
+    settings: s,
+    tasks: (t.data || []).map((x) => ({ ...x, done: (u.done_tasks || []).includes(x.id) })),
+    catalog: CARDS,
+    ...extra,
+  };
+}
+
+// ---------- user API ----------
+app.post('/api/init', h(async (req) => {
+  const w = who(req);
+  let u = await getUser(w.id);
+  if (!u) {
+    const s = await getSettings();
+    const refId = clean(req.body.ref, 40).replace(/^ref_/, '').replace(/[^\w-]/g, '');
+    const by = refId && refId !== w.id && (await getUser(refId)) ? refId : null;
+    const { data, error } = await db.from('users')
+      .insert({ tg_id: w.id, username: w.username, first_name: w.first_name, referred_by: by }).select().single();
+    if (error && error.code !== '23505') throw error;
+    if (data && by) {
+      const bonus = num(s.referral_bonus);
+      await adj(by, { b: bonus, rc: 1, re: bonus });
+    }
+  }
+  return view(w.id);
+}));
+
+app.post('/api/claim-bronze', h(async (req) => {
+  const w = who(req);
+  const u = await getUser(w.id);
+  if (!u) throw err(404, 'User not found');
+  if (u.bronze_claimed) throw err(400, 'Bronze card already claimed');
+  const name = clean(req.body.name, 20).replace(/[^\p{L}\p{N} ._-]/gu, '') || w.first_name || 'Miner';
+  const now = Date.now();
+  const card = { uid: crypto.randomUUID(), type: 'bronze', name, price: 0, daily: 0.1, started: now, last: now, expires: now + CARD_DAYS * DAY };
+  await saveUser(u, { bronze_claimed: true, cards: [...(u.cards || []), card], activity: act(u, 'Claimed free Bronze card') });
+  return view(w.id);
+}));
+
+app.post('/api/collect', h(async (req) => {
+  const w = who(req);
+  const u = await getUser(w.id);
+  if (!u) throw err(404, 'User not found');
+  const now = Date.now();
+  const total = r6((u.cards || []).reduce((a, c) => a + pending(c, now), 0));
+  if (total < 0.0001) throw err(400, 'Nothing to collect yet');
+  const cards = (u.cards || []).map((c) => ({ ...c, last: Math.min(now, c.expires) })).filter((c) => c.last < c.expires);
+  await saveUser(u, { cards, activity: act(u, 'Mining collected', total) });
+  await adj(w.id, { b: total });
+  return view(w.id, { collected: total });
+}));
+
+app.post('/api/buy-card', h(async (req) => {
+  const w = who(req);
+  const card = CARDS[req.body.type];
+  if (!card) throw err(400, 'Unknown card');
+  const u = await getUser(w.id);
+  if (!u) throw err(404, 'User not found');
+  const dep = num(u.deposit_balance);
+  const fromDep = Math.min(dep, card.price);
+  const fromBal = r6(card.price - fromDep);
+  if (fromDep + num(u.balance) < card.price) throw err(400, 'Insufficient balance. Please deposit first.');
+  await adj(w.id, { d: -fromDep, b: -fromBal });
+  const now = Date.now();
+  const name = clean(req.body.name, 20).replace(/[^\p{L}\p{N} ._-]/gu, '') || card.name;
+  const item = { uid: crypto.randomUUID(), type: req.body.type, name, price: card.price, daily: card.daily, started: now, last: now, expires: now + CARD_DAYS * DAY };
+  try {
+    await saveUser(u, { cards: [...(u.cards || []), item], activity: act(u, `Bought ${card.name} card`, -card.price) });
+  } catch (e) {
+    await adj(w.id, { d: fromDep, b: fromBal }); // refund on conflict
+    throw e;
+  }
+  if (u.referred_by) {
+    const s = await getSettings();
+    const com = r6(card.price * num(s.referral_commission) / 100);
+    if (com > 0) await adj(u.referred_by, { b: com, re: com }).catch(() => {});
+  }
+  return view(w.id);
+}));
+
+app.post('/api/task-complete', h(async (req) => {
+  const w = who(req);
+  const u = await getUser(w.id);
+  if (!u) throw err(404, 'User not found');
+  const id = Number(req.body.taskId);
+  const { data: t } = await db.from('tasks').select('*').eq('id', id).eq('active', true).maybeSingle();
+  if (!t) throw err(404, 'Task not found');
+  if ((u.done_tasks || []).includes(id)) throw err(400, 'Task already completed');
+  const reward = num(t.reward);
+  await saveUser(u, { done_tasks: [...(u.done_tasks || []), id], activity: act(u, `Task: ${t.title}`, reward) });
+  await adj(w.id, { b: reward });
+  return view(w.id, { reward });
+}));
+
+app.post('/api/watch-ad', h(async (req) => {
+  const w = who(req);
+  const [u, s] = await Promise.all([getUser(w.id), getSettings()]);
+  if (!u) throw err(404, 'User not found');
+  if (!s.monetag_zone_id) throw err(400, 'Ads are not available right now');
+  const count = u.ads_date === today() ? u.ads_today : 0;
+  if (count >= s.daily_ad_limit) throw err(400, 'Daily ad limit reached');
+  if (Date.now() - num(u.last_ad) < 15000) throw err(429, 'Please wait a few seconds');
+  const reward = num(s.ad_reward);
+  await saveUser(u, { ads_today: count + 1, ads_date: today(), last_ad: Date.now(), activity: act(u, 'Watched an ad', reward) });
+  await adj(w.id, { b: reward });
+  return view(w.id, { reward });
+}));
+
+app.post('/api/deposit-request', h(async (req) => {
+  const w = who(req);
+  const [u, s] = await Promise.all([getUser(w.id), getSettings()]);
+  if (!u) throw err(404, 'User not found');
+  const amount = r6(num(req.body.amount));
+  const method = ['TON', 'USDT_BEP20'].includes(req.body.method) ? req.body.method : null;
+  const tx = clean(req.body.txHash, 200);
+  if (!method) throw err(400, 'Invalid method');
+  if (amount < num(s.min_deposit)) throw err(400, `Minimum deposit is $${s.min_deposit}`);
+  if (!tx) throw err(400, 'Tx Hash / Memo is required');
+  const { count } = await db.from('deposits').select('id', { count: 'exact', head: true }).eq('tg_id', w.id).eq('status', 'pending');
+  if (count >= 5) throw err(400, 'Too many pending deposits');
+  const { error } = await db.from('deposits').insert({ tg_id: w.id, amount, method, tx_hash: tx });
+  if (error) throw error;
+  await saveUser(u, { activity: act(u, 'Deposit submitted', amount) }).catch(() => {});
+  return view(w.id, { message: 'Deposit submitted. It will be credited after review.' });
+}));
+
+app.post('/api/withdraw-request', h(async (req) => {
+  const w = who(req);
+  const [u, s] = await Promise.all([getUser(w.id), getSettings()]);
+  if (!u) throw err(404, 'User not found');
+  const amount = r6(num(req.body.amount));
+  const method = ['USDT_BEP20', 'USDT_TON'].includes(req.body.method) ? req.body.method : null;
+  const address = clean(req.body.address, 120);
+  if (!method) throw err(400, 'Invalid method');
+  if (address.length < 10) throw err(400, 'Enter a valid wallet address');
+  if (num(u.total_deposited) < num(s.min_deposit)) throw err(400, `Withdrawals require a confirmed deposit of at least $${s.min_deposit}`);
+  if (amount < num(s.min_withdraw)) throw err(400, `Minimum withdrawal is $${s.min_withdraw}`);
+  if (amount > num(u.balance)) throw err(400, 'Insufficient balance');
+  const fee = r6(amount * num(s.withdraw_fee) / 100);
+  await adj(w.id, { b: -amount });
+  const { error } = await db.from('withdrawals').insert({ tg_id: w.id, amount, fee, method, address });
+  if (error) { await adj(w.id, { b: amount }); throw error; }
+  await saveUser(await getUser(w.id), { activity: act(u, 'Withdrawal requested', -amount) }).catch(() => {});
+  return view(w.id, { message: 'Withdrawal requested.' });
+}));
+
+// ---------- admin API ----------
+const admin = (req, res, next) => {
+  if (!ADMIN_PASS) return res.status(503).json({ error: 'ADMIN_PASS is not configured' });
+  const a = Buffer.from(String(req.get('x-admin-pass') || ''));
+  const b = Buffer.from(ADMIN_PASS);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return res.status(401).json({ error: 'Wrong password' });
+  next();
+};
+
+app.get('/api/admin/data', admin, h(async () => {
+  const [settings, tasks, deps, wds, users] = await Promise.all([
+    getSettings(),
+    db.from('tasks').select('*').order('id', { ascending: false }),
+    db.from('deposits').select('*').eq('status', 'pending').order('id'),
+    db.from('withdrawals').select('*').eq('status', 'pending').order('id'),
+    db.from('users').select('tg_id', { count: 'exact', head: true }),
+  ]);
+  return { settings, tasks: tasks.data || [], deposits: deps.data || [], withdrawals: wds.data || [], users: users.count || 0 };
+}));
+
+app.post('/api/admin/settings', admin, h(async (req) => {
+  const patch = { id: 1 };
+  for (const k of NUM_KEYS) if (k in req.body) patch[k] = Math.max(0, num(req.body[k]));
+  for (const k of TXT_KEYS) if (k in req.body) patch[k] = clean(req.body[k], 300);
+  const { error } = await db.from('settings').upsert(patch);
+  if (error) throw error;
+  return { settings: await getSettings() };
+}));
+
+app.post('/api/admin/tasks', admin, h(async (req) => {
+  const title = clean(req.body.title, 100);
+  const url = clean(req.body.url, 500);
+  if (!title || !/^https?:\/\//i.test(url)) throw err(400, 'Title and a valid http(s) URL are required');
+  const { error } = await db.from('tasks').insert({ title, url, reward: Math.max(0, num(req.body.reward)) });
+  if (error) throw error;
+  return { ok: true };
+}));
+
+app.delete('/api/admin/tasks', admin, h(async (req) => {
+  const id = Number(req.query.id || req.body?.id);
+  if (!id) throw err(400, 'Missing id');
+  const { error } = await db.from('tasks').delete().eq('id', id);
+  if (error) throw error;
+  return { ok: true };
+}));
+
+// claim a pending row atomically so it can only be processed once
+async function claim(table, id, action) {
+  const { data, error } = await db.from(table).update({ status: action === 'approve' ? 'approved' : 'rejected' })
+    .eq('id', Number(id)).eq('status', 'pending').select().maybeSingle();
+  if (error) throw error;
+  if (!data) throw err(409, 'Request not found or already processed');
+  return data;
+}
+
+app.post('/api/admin/deposit-action', admin, h(async (req) => {
+  const { id, action } = req.body;
+  if (!['approve', 'reject'].includes(action)) throw err(400, 'Invalid action');
+  const d = await claim('deposits', id, action);
+  if (action === 'approve') await adj(d.tg_id, { d: num(d.amount), td: num(d.amount) });
+  return { ok: true };
+}));
+
+app.post('/api/admin/withdraw-action', admin, h(async (req) => {
+  const { id, action } = req.body;
+  if (!['approve', 'reject'].includes(action)) throw err(400, 'Invalid action');
+  const w = await claim('withdrawals', id, action);
+  if (action === 'approve') await adj(w.tg_id, { tw: num(w.amount) });
+  else await adj(w.tg_id, { b: num(w.amount) }); // refund
+  return { ok: true };
+}));
+
+// ---------- static ----------
+app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
+app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
+app.use(express.static(path.join(__dirname, 'public')));
+
+module.exports = app; // Vercel serverless entry
+
+if (require.main === module) {
+  const PORT = process.env.PORT || 3000;
+  app.listen(PORT, () => console.log(`tonXcrypto running on http://localhost:${PORT}`));
+}

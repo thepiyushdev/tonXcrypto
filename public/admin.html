@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tonXcrypto Admin</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--txt:#14192b;--mut:#6b7596;--line:#e2e6f0;--blue:#2457e6;--ok:#16a36a;--bad:#d93a58}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1222;--card:#161d33;--txt:#eaeefc;--mut:#8b96b8;--line:#263050;--blue:#4a82ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 -apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}h1{font-size:20px;margin:0}h2{font-size:16px;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+label{display:block;font-size:12px;color:var(--mut);margin-bottom:4px}
+input{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--txt);font-size:14px}
+button{border:0;border-radius:9px;padding:9px 14px;font-weight:600;font-size:13px;cursor:pointer;background:var(--blue);color:#fff}
+button.ok{background:var(--ok)}button.bad{background:var(--bad)}button.ghost{background:transparent;color:var(--mut);border:1px solid var(--line)}button:disabled{opacity:.5}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.row .info{min-width:0;word-break:break-all}.acts{display:flex;gap:6px;flex-shrink:0}.mut{color:var(--mut)}
+#login{max-width:340px;margin:18vh auto}#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--txt);color:var(--bg);padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .25s;pointer-events:none}#toast.show{opacity:1}
+.add{display:grid;grid-template-columns:2fr 3fr 1fr auto;gap:8px;align-items:end}@media(max-width:640px){.add{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<div id="login" class="card"><h1 style="margin-bottom:14px">tonXcrypto Admin</h1><label>Password</label><input id="pw" type="password" autocomplete="current-password"><div style="height:12px"></div><button id="go" style="width:100%">Sign in</button></div>
+<div class="wrap" id="main" hidden>
+  <header><h1>tonXcrypto Admin <span class="mut" id="stats" style="font-size:13px;font-weight:400"></span></h1><button class="ghost" id="out">Sign out</button></header>
+  <div class="card"><h2>Settings</h2><div class="grid" id="sf"></div><div style="height:14px"></div><button id="save">Save settings</button></div>
+  <div class="card"><h2>Partner tasks</h2>
+    <div class="add"><div><label>Title</label><input id="t_title"></div><div><label>URL</label><input id="t_url" placeholder="https://"></div><div><label>Reward (USD)</label><input id="t_rw" type="number" step="0.001"></div><button id="t_add">Add task</button></div>
+    <div id="tl" style="margin-top:12px"></div></div>
+  <div class="card"><h2>Pending deposits</h2><div id="dl"></div></div>
+  <div class="card"><h2>Pending withdrawals</h2><div id="wl"></div></div>
+</div>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const FIELDS = [
+  ['monetag_zone_id', 'Monetag Zone ID'], ['ad_reward', 'Ad reward (USD)'], ['daily_ad_limit', 'Daily ad limit'],
+  ['min_deposit', 'Min deposit (USD)'], ['min_withdraw', 'Min withdraw (USD)'], ['withdraw_fee', 'Withdraw fee (%)'],
+  ['referral_bonus', 'Referral bonus (USD)'], ['referral_commission', 'Referral commission (%)'], ['bot_username', 'Bot username (no @)'],
+  ['ton_address', 'TON address'], ['ton_qr_url', 'TON QR image URL'], ['usdt_address', 'USDT BEP20 address'], ['usdt_qr_url', 'USDT QR image URL']
+];
+let P = sessionStorage.getItem('ap') || '';
+function toast(m) { const t = $('#toast'); t.textContent = m; t.className = 'show'; clearTimeout(toast.t); toast.t = setTimeout(() => (t.className = ''), 2400); }
+async function call(path, method = 'GET', body) {
+  const r = await fetch('/api/admin/' + path, { method, headers: { 'Content-Type': 'application/json', 'x-admin-pass': P }, body: body ? JSON.stringify(body) : undefined });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(d.error || 'Request failed'), { status: r.status });
+  return d;
+}
+async function load() {
+  try {
+    const d = await call('data');
+    sessionStorage.setItem('ap', P); $('#login').hidden = true; $('#main').hidden = false;
+    $('#stats').textContent = `· ${d.users} users`;
+    $('#sf').innerHTML = FIELDS.map(([k, l]) => `<div><label>${l}</label><input data-k="${k}" value="${esc(d.settings[k])}"></div>`).join('');
+    $('#tl').innerHTML = d.tasks.length ? d.tasks.map((t) => `<div class="row"><div class="info"><b>${esc(t.title)}</b> <span class="mut">$${t.reward}</span><br><span class="mut">${esc(t.url)}</span></div><div class="acts"><button class="bad" data-del="${t.id}">Delete</button></div></div>`).join('') : '<div class="mut">No tasks yet.</div>';
+    $('#dl').innerHTML = d.deposits.length ? d.deposits.map((x) => `<div class="row"><div class="info"><b>$${x.amount}</b> · ${esc(x.method)} · user ${esc(x.tg_id)}<br><span class="mut">Tx: ${esc(x.tx_hash)} · ${new Date(x.created_at).toLocaleString()}</span></div><div class="acts"><button class="ok" data-d="${x.id}" data-act="approve">Approve</button><button class="bad" data-d="${x.id}" data-act="reject">Reject</button></div></div>`).join('') : '<div class="mut">Nothing pending.</div>';
+    $('#wl').innerHTML = d.withdrawals.length ? d.withdrawals.map((x) => `<div class="row"><div class="info"><b>$${x.amount}</b> (fee $${x.fee}, send $${(x.amount - x.fee).toFixed(4)}) · ${esc(x.method)} · user ${esc(x.tg_id)}<br><span class="mut">To: ${esc(x.address)}</span></div><div class="acts"><button class="ok" data-w="${x.id}" data-act="approve">Approve</button><button class="bad" data-w="${x.id}" data-act="reject">Reject</button></div></div>`).join('') : '<div class="mut">Nothing pending.</div>';
+  } catch (e) {
+    $('#login').hidden = false; $('#main').hidden = true;
+    if (P) toast(e.message); sessionStorage.removeItem('ap');
+  }
+}
+async function act(fn, ok) { try { await fn(); toast(ok); await load(); } catch (e) { toast(e.message); } }
+$('#go').onclick = () => { P = $('#pw').value; load(); };
+$('#pw').onkeydown = (e) => e.key === 'Enter' && $('#go').click();
+$('#out').onclick = () => { sessionStorage.removeItem('ap'); P = ''; $('#pw').value = ''; $('#main').hidden = true; $('#login').hidden = false; };
+$('#save').onclick = () => { const b = {}; document.querySelectorAll('[data-k]').forEach((i) => (b[i.dataset.k] = i.value.trim())); act(() => call('settings', 'POST', b), 'Settings saved'); };
+$('#t_add').onclick = () => act(async () => {
+  await call('tasks', 'POST', { title: $('#t_title').value, url: $('#t_url').value, reward: $('#t_rw').value });
+  $('#t_title').value = $('#t_url').value = $('#t_rw').value = '';
+}, 'Task added');
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.del && confirm('Delete this task?')) act(() => call('tasks?id=' + t.dataset.del, 'DELETE'), 'Task deleted');
+  if (t.dataset.d) act(() => call('deposit-action', 'POST', { id: t.dataset.d, action: t.dataset.act }), 'Deposit ' + t.dataset.act + 'd');
+  if (t.dataset.w) act(() => call('withdraw-action', 'POST', { id: t.dataset.w, action: t.dataset.act }), 'Withdrawal ' + t.dataset.act + 'd');
+});
+if (P) load();
+</script>
+</body>
+</html>
