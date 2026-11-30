@@ -19,11 +19,14 @@ button.ok{background:var(--ok)}button.bad{background:var(--bad)}button.ghost{bac
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
 .row .info{min-width:0;word-break:break-all}.acts{display:flex;gap:6px;flex-shrink:0}.mut{color:var(--mut)}
 #login{max-width:340px;margin:18vh auto}#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--txt);color:var(--bg);padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .25s;pointer-events:none}#toast.show{opacity:1}
+.tkimg{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:zoom-in;flex-shrink:0}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50;cursor:zoom-out}#lb[hidden]{display:none}#lb img{max-width:100%;max-height:100%;border-radius:10px}
 .add{display:grid;grid-template-columns:2fr 3fr 1fr auto;gap:8px;align-items:end}@media(max-width:640px){.add{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div id="toast"></div>
+<div id="lb" hidden><img id="lbi" alt="Screenshot"></div>
 <div id="login" class="card"><h1 style="margin-bottom:14px">tonXcrypto Admin</h1><label>Password</label><input id="pw" type="password" autocomplete="current-password"><div style="height:12px"></div><button id="go" style="width:100%">Sign in</button></div>
 <div class="wrap" id="main" hidden>
   <header><h1>tonXcrypto Admin <span class="mut" id="stats" style="font-size:13px;font-weight:400"></span></h1><button class="ghost" id="out">Sign out</button></header>
@@ -33,6 +36,7 @@ button.ok{background:var(--ok)}button.bad{background:var(--bad)}button.ghost{bac
     <div id="tl" style="margin-top:12px"></div></div>
   <div class="card"><h2>Pending deposits</h2><div id="dl"></div></div>
   <div class="card"><h2>Pending withdrawals</h2><div id="wl"></div></div>
+  <div class="card"><h2>Payment Support Proofs</h2><div id="sl"></div></div>
 </div>
 <script>
 const $ = (s) => document.querySelector(s);
@@ -60,6 +64,8 @@ async function load() {
     $('#tl').innerHTML = d.tasks.length ? d.tasks.map((t) => `<div class="row"><div class="info"><b>${esc(t.title)}</b> <span class="mut">$${t.reward}</span><br><span class="mut">${esc(t.url)}</span></div><div class="acts"><button class="bad" data-del="${t.id}">Delete</button></div></div>`).join('') : '<div class="mut">No tasks yet.</div>';
     $('#dl').innerHTML = d.deposits.length ? d.deposits.map((x) => `<div class="row"><div class="info"><b>$${x.amount}</b> · ${esc(x.method)} · user ${esc(x.tg_id)}<br><span class="mut">Tx: ${esc(x.tx_hash)} · ${new Date(x.created_at).toLocaleString()}</span></div><div class="acts"><button class="ok" data-d="${x.id}" data-act="approve">Approve</button><button class="bad" data-d="${x.id}" data-act="reject">Reject</button></div></div>`).join('') : '<div class="mut">Nothing pending.</div>';
     $('#wl').innerHTML = d.withdrawals.length ? d.withdrawals.map((x) => `<div class="row"><div class="info"><b>$${x.amount}</b> (fee $${x.fee}, send $${(x.amount - x.fee).toFixed(4)}) · ${esc(x.method)} · user ${esc(x.tg_id)}<br><span class="mut">To: ${esc(x.address)}</span></div><div class="acts"><button class="ok" data-w="${x.id}" data-act="approve">Approve</button><button class="bad" data-w="${x.id}" data-act="reject">Reject</button></div></div>`).join('') : '<div class="mut">Nothing pending.</div>';
+    window.TK = d.tickets || [];
+    $('#sl').innerHTML = TK.length ? TK.map((x, i) => `<div class="row" style="align-items:flex-start"><img class="tkimg" data-ti="${i}" src="${esc(x.screenshot)}" alt="Proof"><div class="info" style="flex:1"><b>${esc(x.tg_id)}</b> ${x.username ? '@' + esc(x.username) : ''}<br><span class="mut">Tx: ${esc(x.tx_hash)}</span>${x.note ? `<br>${esc(x.note)}` : ''}<br><span class="mut">${new Date(x.created_at).toLocaleString()}</span></div><div class="acts"><button class="ok" data-s="${x.id}">Mark Resolved</button></div></div>`).join('') : '<div class="mut">No open proofs.</div>';
   } catch (e) {
     $('#login').hidden = false; $('#main').hidden = true;
     if (P) toast(e.message); sessionStorage.removeItem('ap');
@@ -79,6 +85,13 @@ document.addEventListener('click', (e) => {
   if (t.dataset.del && confirm('Delete this task?')) act(() => call('tasks?id=' + t.dataset.del, 'DELETE'), 'Task deleted');
   if (t.dataset.d) act(() => call('deposit-action', 'POST', { id: t.dataset.d, action: t.dataset.act }), 'Deposit ' + t.dataset.act + 'd');
   if (t.dataset.w) act(() => call('withdraw-action', 'POST', { id: t.dataset.w, action: t.dataset.act }), 'Withdrawal ' + t.dataset.act + 'd');
+});
+document.addEventListener('click', (e) => {
+  const i = e.target.closest('[data-ti]');
+  if (i && window.TK && TK[i.dataset.ti]) { $('#lbi').src = TK[i.dataset.ti].screenshot; $('#lb').hidden = false; return; }
+  if (e.target.closest('#lb')) { $('#lb').hidden = true; return; }
+  const r = e.target.closest('[data-s]');
+  if (r) act(() => call('support-resolve', 'POST', { id: r.dataset.s }), 'Ticket resolved');
 });
 if (P) load();
 </script>

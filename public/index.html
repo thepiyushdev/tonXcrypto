@@ -44,7 +44,6 @@ input:focus{border-color:#1682ff;background:#fff}label{font-size:13px;font-weigh
 .tag{display:inline-block;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800;letter-spacing:.4px}.tag.ok{background:#dcfce7;color:#15803d}.tag.bl{background:#e0eeff;color:#0066e6}
 .item{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
 .pos{color:var(--ok)}.neg{color:var(--bad)}
-/* metallic store cards */
 .sc{border-radius:22px;overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:var(--sh);margin-bottom:14px}
 .sv{position:relative;isolation:isolate;overflow:hidden;color:#fff;padding:16px;min-height:158px;display:flex;flex-direction:column;justify-content:space-between;text-shadow:0 1px 2px rgba(0,0,0,.3)}
 .sv.solo{border-radius:22px;margin-bottom:12px;box-shadow:0 10px 24px rgba(15,23,42,.18)}
@@ -57,7 +56,6 @@ input:focus{border-color:#1682ff;background:#fff}label{font-size:13px;font-weigh
 .ab{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;background:#fff}.ab b{font-size:16px}
 .buy{min-height:42px;padding:10px 18px;border:0;border-radius:14px;background:linear-gradient(135deg,#1682ff,#0066e6);color:#fff;font-weight:800;font-size:15px;white-space:nowrap}.buy:active{transform:scale(.96)}
 .reveal{animation:rv .55s cubic-bezier(.2,.8,.2,1)}@keyframes rv{from{transform:perspective(700px) rotateY(-70deg) scale(.85);opacity:0}to{transform:none;opacity:1}}
-/* forms */
 .gw{display:flex;width:100%;align-items:center;gap:14px;text-align:left;font:inherit;color:var(--txt);background:#fff;border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:12px;box-shadow:var(--sh)}
 .gw:active{transform:scale(.99)}.gw .m{flex:1}.gw b{font-size:16px;display:block}
 .ci{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff;font-weight:800;font-size:20px}.ci svg{width:24px;height:24px}
@@ -74,7 +72,8 @@ input:focus{border-color:#1682ff;background:#fff}label{font-size:13px;font-weigh
 .rw{color:var(--ok);font-weight:700;font-size:13.5px}
 .pill{min-height:38px;padding:8px 18px;border:0;border-radius:999px;background:linear-gradient(135deg,#1682ff,#0066e6);color:#fff;font-weight:700;font-size:14px;flex-shrink:0}.pill:disabled{background:#e2e8f0;color:#94a3b8;cursor:default}.pill:active{transform:scale(.96)}
 .back{background:none;border:0;color:var(--blue);font-weight:700;font-size:14px;padding:4px 0;margin-bottom:6px}
-/* nav */
+.qb{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--blue);font-weight:800;font-size:17px;box-shadow:var(--sh)}
+.pv{display:block;width:100%;max-height:260px;object-fit:contain;border-radius:14px;border:1px solid var(--line);margin:4px 0 12px;background:#f7f9fc}.pv[hidden]{display:none}
 nav{position:fixed;z-index:20;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:496px;margin:0 auto;border-radius:28px;padding:7px;background:linear-gradient(135deg,#1682ff,#0066e6);box-shadow:0 10px 28px rgba(0,102,230,.32)}
 nav div{display:flex;gap:2px}
 nav button{flex:1;min-width:0;border:0;background:transparent;color:rgba(255,255,255,.82);font-size:10px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px clamp(1px,1.2vw,10px);border-radius:20px;transition:background .15s,color .15s}
@@ -114,8 +113,8 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const usd = (n, d = 2) => '$' + (+n || 0).toFixed(d);
 const hap = () => { try { tg.HapticFeedback.impactOccurred('light'); } catch (e) {} };
-const BRONZE_DAILY = 0.05, AD_EVERY = 5; // AD_EVERY: show a Monetag ad every Nth tap (0 = off)
-let S = null, tab = 'mining', F = {}, busy = false, G = { step: 0, taps: 3, shake: false }, T = {}, taps = 0, adShowing = false;
+const BRONZE_DAILY = 0.05, AD_EVERY = 5;
+let S = null, tab = 'mining', prevTab = 'mining', SHOT = '', F = {}, busy = false, G = { step: 0, taps: 3, shake: false }, T = {}, taps = 0, adShowing = false;
 
 const ICON = {
   mining: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
@@ -141,7 +140,6 @@ function visual(o) {
   <div class="bot"><div><div class="mt">${esc(o.tag)}</div><div class="tn">${esc(o.tier)}</div>${o.custom != null ? `<div class="cu" ${o.cid ? `id="${o.cid}"` : ''}>${esc(o.custom)}</div>` : ''}</div></div></div>`;
 }
 
-/* ---------- helpers ---------- */
 function toast(msg, kind = '') {
   const t = $('#toast'); t.textContent = msg; t.className = 'show ' + kind;
   clearTimeout(toast.t); toast.t = setTimeout(() => (t.className = ''), 2600);
@@ -184,7 +182,6 @@ async function run(btn, p, body, okMsg) {
   } finally { busy = false; }
 }
 
-/* ---------- views ---------- */
 const daysLeft = (c) => Math.max(0, Math.ceil((c.expires - Date.now()) / 864e5));
 const total = () => S.user.balance + S.user.deposit_balance;
 function activity() {
@@ -206,7 +203,7 @@ function bronzeFlow() {
 const V = {};
 V.mining = () => {
   const u = S.user, n = S.cards.length, md = n ? Math.max(...S.cards.map(daysLeft)) : 0;
-  return `<div class="hero"><div class="lbl">Total balance</div><div class="big">${usd(total(), 3)}</div><div class="sub">Earning ${usd(S.daily)}/day</div>
+  return `<div class="hd"><h2>Mining</h2><button type="button" class="qb" data-a="support" aria-label="Payment support">?</button></div><div class="hero"><div class="lbl">Total balance</div><div class="big">${usd(total(), 3)}</div><div class="sub">Earning ${usd(S.daily)}/day</div>
   <div class="hbtns"><button type="button" class="w" data-a="go" data-v="deposit">↓ Deposit</button><button type="button" class="g" data-a="go" data-v="withdraw">↑ Withdraw</button></div></div>
   <div class="card mined"><div><div class="mut" style="font-weight:600">Mined so far</div><div class="grn" id="tick">$0.000000</div><small>${n} card${n === 1 ? '' : 's'} · ${usd(S.daily)}/day · ${md} days</small></div>
   <div class="st"><button class="btn" type="button" data-a="collect">Collect</button><button class="btn line" type="button" data-a="go" data-v="withdraw">Withdraw</button></div></div>
@@ -238,13 +235,15 @@ V.deposit = () => {
   if (!m) return `<div class="hd"><h2>Deposit</h2><span class="bp">${usd(total(), 3)}</span></div>
   <button type="button" class="gw" data-a="dm" data-v="TON"><div class="ci" style="background:#0098ea"><svg viewBox="0 0 56 56" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M8 12h40L28 46z"/><path d="M28 12v34"/></svg></div><div class="m"><b>TON Network</b><small>Min ${usd(s.min_deposit)}</small></div><span class="tag bl">1-TAP</span></button>
   <button type="button" class="gw" data-a="dm" data-v="USDT_BEP20"><div class="ci" style="background:#26a17b">T</div><div class="m"><b>USDT BEP20</b><small>Min ${usd(s.min_deposit)}</small></div><span class="tag ok">AUTO</span></button>
-  <div class="info">Pick a gateway, send the funds to the address shown, then submit your Tx Hash. Deposits are credited after review.</div>`;
+  <div class="info">Pick a gateway, send the funds to the address shown, then submit your Tx Hash. Deposits are credited after review.</div>
+  <button type="button" class="btn line" data-a="support">Payment Support / Send Proof</button>`;
   const ton = m === 'TON', addr = ton ? s.ton_address : s.usdt_address, qr = ton ? s.ton_qr_url : s.usdt_qr_url;
   const img = qr || (addr ? 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=' + encodeURIComponent(addr) : '');
   return `<button type="button" class="back" data-a="dback">← Back</button><div class="hd"><h2>${ton ? 'TON Network' : 'USDT BEP20'}</h2></div>
   <div class="card">${addr ? `${img ? `<img class="qr" src="${esc(img)}" alt="QR code">` : ''}<label>Wallet address</label><div class="addr"><span>${esc(addr)}</span><button type="button" class="ic" data-a="copy" data-v="${esc(addr)}" aria-label="Copy">${COPY}</button></div>` : '<div class="warn" style="margin:0">This gateway is not available yet. Please check back soon.</div>'}</div>
   <div class="card"><label>Amount (USD) · minimum ${usd(s.min_deposit)}</label><input id="f_amt" type="number" inputmode="decimal" placeholder="0.00">
-  <label>Tx Hash / Memo</label><input id="f_tx" placeholder="Paste your transaction hash"><button class="btn" type="button" data-a="pay" ${addr ? '' : 'disabled'}>I have paid</button></div>`;
+  <label>Tx Hash / Memo</label><input id="f_tx" placeholder="Paste your transaction hash"><button class="btn" type="button" data-a="pay" ${addr ? '' : 'disabled'}>I have paid</button></div>
+  <button type="button" class="btn line" data-a="support">Payment Support / Send Proof</button>`;
 };
 V.withdraw = () => {
   const s = S.settings, u = S.user, m = F.wm || 'USDT_BEP20', ok = u.total_deposited >= s.min_deposit;
@@ -264,12 +263,16 @@ V.referral = () => {
   <div class="addr"><span>${esc(link)}</span><button type="button" class="ic" data-a="copy" data-v="${esc(link)}" aria-label="Copy">${COPY}</button></div>
   <button class="btn" type="button" data-a="share" data-v="${esc(link)}">Share in Telegram</button></div>`;
 };
+V.support = () => `<button type="button" class="back" data-a="sback">← Back</button><div class="hd"><h2>Payment Support</h2></div>
+  <div class="info">Paid but not credited? Send your transaction ID and a screenshot of the payment. Our team will check it and credit your deposit.</div>
+  <div class="card"><label>Transaction ID / Hash *</label><input id="f_stx" placeholder="Paste your transaction ID or hash">
+  <label>Screenshot proof *</label><input id="shotfile" type="file" accept="image/*"><img id="shotprev" class="pv" alt="Screenshot preview" ${SHOT ? `src="${SHOT}"` : 'hidden'}>
+  <label>Message / Amount (optional)</label><input id="f_snote" maxlength="500" placeholder="e.g. Sent 10 USDT at 5:30 PM"><button class="btn" type="button" data-a="sendsupport">Submit Proof</button></div>`;
 
-/* ---------- render ---------- */
 function keep() { document.querySelectorAll('[id^=f_]').forEach((i) => (F[i.id] = i.value)); }
 function render() {
   if (!S) return;
-  $('#nav').innerHTML = TABS.map(([k, l]) => `<button type="button" class="${k === tab ? 'on' : ''}" data-a="go" data-v="${k}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${l}</button>`).join('');
+  $('#nav').innerHTML = TABS.map(([k, l]) => `<button type="button" class="${k === (tab === 'support' ? prevTab : tab) ? 'on' : ''}" data-a="go" data-v="${k}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${l}</button>`).join('');
   $('#app').innerHTML = `<div class="tab">${V[tab]()}</div>`;
   document.querySelectorAll('[id^=f_]').forEach((i) => { if (F[i.id] != null) i.value = F[i.id]; });
   loadAds(); tick(); feeCalc();
@@ -289,7 +292,26 @@ document.addEventListener('input', (e) => {
   if (e.target.id === 'f_bname') { const n = $('#bcustom'); if (n) n.textContent = e.target.value || 'Miner'; }
 });
 
-/* ---------- Monetag (loaded only when a numeric Zone ID is set) ---------- */
+function compress(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const sc = Math.min(1, 800 / img.width), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.width * sc)); c.height = Math.max(1, Math.round(img.height * sc));
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', 0.6));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('Could not read this image')); };
+    img.src = url;
+  });
+}
+document.addEventListener('change', (e) => {
+  if (e.target.id !== 'shotfile') return;
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  if (!/^image\//.test(f.type)) return toast('Please choose an image file', 'err');
+  compress(f).then((d) => { SHOT = d; const p = $('#shotprev'); if (p) { p.src = d; p.hidden = false; } }).catch((er) => toast(er.message, 'err'));
+});
+
 function loadAds() {
   const z = S.settings.monetag_zone_id;
   if (!/^\d+$/.test(z || '') || document.getElementById('mt')) return;
@@ -297,14 +319,13 @@ function loadAds() {
   s.id = 'mt'; s.src = '//libtl.com/sdk.js'; s.dataset.zone = z; s.dataset.sdk = 'show_' + z;
   document.head.appendChild(s);
 }
-async function interstitial() { // 5th-tap ad: no reward, silently skipped if the SDK isn't ready
+async function interstitial() {
   const z = S && S.settings.monetag_zone_id;
   const fn = /^\d+$/.test(z || '') && window['show_' + z];
   if (typeof fn !== 'function' || adShowing || busy || !$('#modal').hidden) return;
   adShowing = true; try { await fn(); } catch (e) {} adShowing = false;
 }
 
-/* ---------- actions ---------- */
 const A = {
   go: (t) => { keep(); tab = t.dataset.v; render(); window.scrollTo(0, 0); },
   dm: (t) => { keep(); F.dm = t.dataset.v; render(); window.scrollTo(0, 0); },
@@ -354,6 +375,20 @@ const A = {
     } else if (Date.now() >= T[id]) {
       await run(null, 'task-complete', { taskId: id }, 'Task reward added'); delete T[id]; render();
     }
+  },
+  support: () => { keep(); if (tab !== 'support') prevTab = tab; tab = 'support'; render(); window.scrollTo(0, 0); },
+  sback: () => { keep(); tab = prevTab; render(); },
+  sendsupport: async (t) => {
+    const tx = ($('#f_stx').value || '').trim();
+    if (!tx) return toast('Enter the transaction ID / hash', 'err');
+    if (!SHOT) return toast('Please add a screenshot of your payment', 'err');
+    if (busy) return;
+    busy = true; t.disabled = true; const lb = t.textContent; t.textContent = 'Sending…';
+    try {
+      const d = await api('support', { txHash: tx, note: ($('#f_snote').value || '').trim(), screenshot: SHOT });
+      toast(d.message || 'Payment proof sent to support!', 'ok'); SHOT = ''; F = {}; tab = prevTab || 'deposit'; render();
+    } catch (e) { toast(e.message, 'err'); if (t.isConnected) { t.disabled = false; t.textContent = lb; } }
+    finally { busy = false; }
   },
   pay: (t) => run(t, 'deposit-request', { amount: $('#f_amt').value, method: F.dm || 'TON', txHash: $('#f_tx').value }, 'Deposit submitted'),
   wd: (t) => run(t, 'withdraw-request', { amount: $('#f_wamt').value, method: F.wm || 'USDT_BEP20', address: $('#f_addr').value }, 'Withdrawal requested')

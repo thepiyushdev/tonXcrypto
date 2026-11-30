@@ -4,7 +4,6 @@ const path = require('path');
 const crypto = require('crypto');
 const { createClient } = require('@supabase/supabase-js');
 
-// Secrets: environment only. BOT_TOKEN is optional (enables Telegram initData verification).
 const { SUPABASE_URL, SUPABASE_KEY, ADMIN_PASS, BOT_TOKEN } = process.env;
 if (!SUPABASE_URL || !SUPABASE_KEY) console.warn('[tonXcrypto] SUPABASE_URL / SUPABASE_KEY are not set');
 const db = createClient(SUPABASE_URL || 'https://placeholder.supabase.co', SUPABASE_KEY || 'missing', {
@@ -12,15 +11,15 @@ const db = createClient(SUPABASE_URL || 'https://placeholder.supabase.co', SUPAB
 });
 
 const DAY = 864e5;
-const CARD_DAYS = 30; // duration of every card
+const CARD_DAYS = 30;
 const CARDS = {
-  copper:   { name: "Copper",            price: 5,   daily: 2.5, pct: 50 },
-  ruby:     { name: "Ruby",              price: 10,  daily: 4,   pct: 40 },
-  sapphire: { name: "Sapphire",          price: 25,  daily: 8,   pct: 32 },
-  platinum: { name: "Platinum Limited",  price: 50,  daily: 17,  pct: 34 },
-  gold:     { name: "Gold",              price: 100, daily: 35,  pct: 35 },
-  obsidian: { name: "Obsidian",          price: 250, daily: 80,  pct: 32 },
-  diamond:  { name: "Diamond",           price: 500, daily: 130, pct: 26 },
+  copper:   { name: 'Copper',            price: 5,   daily: 2.5, pct: 50 },
+  ruby:     { name: 'Ruby',              price: 10,  daily: 4,   pct: 40 },
+  sapphire: { name: 'Sapphire',          price: 25,  daily: 8,   pct: 32 },
+  platinum: { name: 'Platinum Limited',  price: 50,  daily: 17,  pct: 34 },
+  gold:     { name: 'Gold',              price: 100, daily: 35,  pct: 35 },
+  obsidian: { name: 'Obsidian',          price: 250, daily: 80,  pct: 32 },
+  diamond:  { name: 'Diamond',           price: 500, daily: 130, pct: 26 },
 };
 const DEFAULTS = {
   id: 1, monetag_zone_id: '', ad_reward: 0.005, daily_ad_limit: 20, min_deposit: 5, min_withdraw: 30,
@@ -37,7 +36,7 @@ const clean = (v, n) => String(v ?? '').trim().slice(0, n);
 
 const app = express();
 app.use(cors());
-app.use(express.json({ limit: '50kb' }));
+app.use(express.json({ limit: '2mb' }));
 
 const h = (fn) => async (req, res) => {
   try {
@@ -50,7 +49,6 @@ const h = (fn) => async (req, res) => {
   }
 };
 
-// ---------- helpers ----------
 function verifyInitData(initData) {
   if (!initData) return null;
   const p = new URLSearchParams(initData);
@@ -83,7 +81,6 @@ async function getUser(id) {
   if (error) throw error;
   return data;
 }
-// optimistic lock: fails if another request changed the user meanwhile
 async function saveUser(u, patch) {
   const { data, error } = await db.from('users').update({ ...patch, ver: u.ver + 1 })
     .eq('tg_id', u.tg_id).eq('ver', u.ver).select().maybeSingle();
@@ -129,7 +126,6 @@ async function view(id, extra = {}) {
   };
 }
 
-// ---------- user API ----------
 app.post('/api/init', h(async (req) => {
   const w = who(req);
   let u = await getUser(w.id);
@@ -190,7 +186,7 @@ app.post('/api/buy-card', h(async (req) => {
   try {
     await saveUser(u, { cards: [...(u.cards || []), item], activity: act(u, `Bought ${card.name} card`, -card.price) });
   } catch (e) {
-    await adj(w.id, { d: fromDep, b: fromBal }); // refund on conflict
+    await adj(w.id, { d: fromDep, b: fromBal });
     throw e;
   }
   if (u.referred_by) {
@@ -267,7 +263,25 @@ app.post('/api/withdraw-request', h(async (req) => {
   return view(w.id, { message: 'Withdrawal requested.' });
 }));
 
-// ---------- admin API ----------
+app.post('/api/support', h(async (req) => {
+  const w = who(req);
+  const u = await getUser(w.id);
+  if (!u) throw err(404, 'User not found');
+  const txHash = clean(req.body.txHash, 200);
+  const note = clean(req.body.note, 500);
+  const shot = typeof req.body.screenshot === 'string' ? req.body.screenshot : '';
+  if (!txHash) throw err(400, 'Transaction ID / Hash is required');
+  if (!/^data:image\/(jpeg|jpg|png|webp|gif);base64,/i.test(shot)) throw err(400, 'A screenshot image is required');
+  if (shot.length > 1.5 * 1024 * 1024) throw err(400, 'Screenshot is too large');
+  const { count } = await db.from('support_tickets').select('id', { count: 'exact', head: true }).eq('tg_id', w.id).eq('status', 'open');
+  if (count >= 5) throw err(400, 'You already have several open requests. Please wait for support to reply.');
+  const { error } = await db.from('support_tickets').insert({
+    tg_id: w.id, username: w.username || u.username || null, tx_hash: txHash, note, screenshot: shot, status: 'open',
+  });
+  if (error) throw error;
+  return { ok: true, message: 'Payment proof sent to support!' };
+}));
+
 const admin = (req, res, next) => {
   if (!ADMIN_PASS) return res.status(503).json({ error: 'ADMIN_PASS is not configured' });
   const a = Buffer.from(String(req.get('x-admin-pass') || ''));
@@ -277,14 +291,15 @@ const admin = (req, res, next) => {
 };
 
 app.get('/api/admin/data', admin, h(async () => {
-  const [settings, tasks, deps, wds, users] = await Promise.all([
+  const [settings, tasks, deps, wds, users, tix] = await Promise.all([
     getSettings(),
     db.from('tasks').select('*').order('id', { ascending: false }),
     db.from('deposits').select('*').eq('status', 'pending').order('id'),
     db.from('withdrawals').select('*').eq('status', 'pending').order('id'),
     db.from('users').select('tg_id', { count: 'exact', head: true }),
+    db.from('support_tickets').select('*').eq('status', 'open').order('id', { ascending: false }).limit(50),
   ]);
-  return { settings, tasks: tasks.data || [], deposits: deps.data || [], withdrawals: wds.data || [], users: users.count || 0 };
+  return { settings, tasks: tasks.data || [], deposits: deps.data || [], withdrawals: wds.data || [], users: users.count || 0, tickets: tix.data || [] };
 }));
 
 app.post('/api/admin/settings', admin, h(async (req) => {
@@ -313,17 +328,6 @@ app.delete('/api/admin/tasks', admin, h(async (req) => {
   return { ok: true };
 }));
 
-async function notify(chatId, text) {
-  if (!BOT_TOKEN) return;
-  try {
-    await fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendMessage', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: chatId, text }),
-    });
-  } catch (e) { console.error('[notify]', e.message); }
-}
-
-// claim a pending row atomically so it can only be processed once
 async function claim(table, id, action) {
   const { data, error } = await db.from(table).update({ status: action === 'approve' ? 'approved' : 'rejected' })
     .eq('id', Number(id)).eq('status', 'pending').select().maybeSingle();
@@ -344,16 +348,19 @@ app.post('/api/admin/withdraw-action', admin, h(async (req) => {
   const { id, action } = req.body;
   if (!['approve', 'reject'].includes(action)) throw err(400, 'Invalid action');
   const w = await claim('withdrawals', id, action);
-  if (action === 'approve') {
-    await adj(w.tg_id, { tw: num(w.amount) });
-    const amt = num(w.amount), fee = num(w.fee);
-    await notify(w.tg_id, '✅ Withdrawal Successful!\n\nAmount: $' + amt.toFixed(2) + '\nFee: $' + fee.toFixed(2) + '\nYou received: $' + (amt - fee).toFixed(2) + '\nMethod: ' + String(w.method).replace('_', ' ') + '\n\nThank you for using TonXCrypto! 🚀');
-  }
-  else await adj(w.tg_id, { b: num(w.amount) }); // refund
+  if (action === 'approve') await adj(w.tg_id, { tw: num(w.amount) });
+  else await adj(w.tg_id, { b: num(w.amount) });
   return { ok: true };
 }));
 
-// ---------- Telegram webhook ----------
+app.post('/api/admin/support-resolve', admin, h(async (req) => {
+  const id = Number(req.body.id);
+  if (!id) throw err(400, 'Missing id');
+  const { error } = await db.from('support_tickets').update({ status: 'resolved' }).eq('id', id);
+  if (error) throw error;
+  return { ok: true };
+}));
+
 const WEBAPP_URL = process.env.WEBAPP_URL || 'https://ton-xcrypto.vercel.app';
 app.post('/api/webhook', async (req, res) => {
   try {
@@ -395,12 +402,11 @@ app.post('/api/webhook', async (req, res) => {
   res.sendStatus(200);
 });
 
-// ---------- static ----------
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
 app.use(express.static(path.join(__dirname, 'public')));
 
-module.exports = app; // Vercel serverless entry
+module.exports = app;
 
 if (require.main === module) {
   const PORT = process.env.PORT || 3000;
