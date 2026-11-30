@@ -14,13 +14,13 @@ const db = createClient(SUPABASE_URL || 'https://placeholder.supabase.co', SUPAB
 const DAY = 864e5;
 const CARD_DAYS = 30; // duration of every card
 const CARDS = {
-  copper:   { name: 'Copper',            price: 5,   daily: 0.7,  pct: 14 },
-  ruby:     { name: 'Ruby',              price: 10,  daily: 1.6,  pct: 16 },
-  sapphire: { name: 'Sapphire',          price: 25,  daily: 4.5,  pct: 18 },
-  platinum: { name: 'Platinum Limited',  price: 50,  daily: 10,   pct: 20 },
-  gold:     { name: 'Gold',              price: 100, daily: 22,   pct: 22 },
-  obsidian: { name: 'Obsidian',          price: 250, daily: 60,   pct: 24 },
-  diamond:  { name: 'Diamond',           price: 500, daily: 130,  pct: 26 },
+  copper:   { name: "Copper",            price: 5,   daily: 2.5, pct: 50 },
+  ruby:     { name: "Ruby",              price: 10,  daily: 4,   pct: 40 },
+  sapphire: { name: "Sapphire",          price: 25,  daily: 8,   pct: 32 },
+  platinum: { name: "Platinum Limited",  price: 50,  daily: 17,  pct: 34 },
+  gold:     { name: "Gold",              price: 100, daily: 35,  pct: 35 },
+  obsidian: { name: "Obsidian",          price: 250, daily: 80,  pct: 32 },
+  diamond:  { name: "Diamond",           price: 500, daily: 130, pct: 26 },
 };
 const DEFAULTS = {
   id: 1, monetag_zone_id: '', ad_reward: 0.005, daily_ad_limit: 20, min_deposit: 5, min_withdraw: 5,
