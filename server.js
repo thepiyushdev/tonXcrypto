@@ -348,8 +348,23 @@ app.post('/api/admin/withdraw-action', admin, h(async (req) => {
   const { id, action } = req.body;
   if (!['approve', 'reject'].includes(action)) throw err(400, 'Invalid action');
   const w = await claim('withdrawals', id, action);
-  if (action === 'approve') await adj(w.tg_id, { tw: num(w.amount) });
-  else await adj(w.tg_id, { b: num(w.amount) });
+  if (action === 'approve') {
+    await adj(w.tg_id, { tw: num(w.amount) });
+    if (BOT_TOKEN) {
+      const amt = num(w.amount), fee = num(w.fee), net = Math.max(0, amt - fee);
+      const method = String(w.method || '').replace('_', ' ');
+      await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          chat_id: w.tg_id,
+          text: `✅ Withdrawal Successful!\n\nAmount: ${amt.toFixed(2)}\nFee: ${fee.toFixed(2)}\nYou received: ${net.toFixed(2)}\nMethod: ${method}\n\nThank you for using TonXCrypto! 🚀`,
+        }),
+      }).catch(() => {});
+    }
+  } else {
+    await adj(w.tg_id, { b: num(w.amount) });
+  }
   return { ok: true };
 }));
 
