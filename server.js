@@ -155,7 +155,7 @@ app.post('/api/claim-bronze', h(async (req) => {
   if (u.bronze_claimed) throw err(400, 'Bronze card already claimed');
   const name = clean(req.body.name, 20).replace(/[^\p{L}\p{N} ._-]/gu, '') || w.first_name || 'Miner';
   const now = Date.now();
-  const card = { uid: crypto.randomUUID(), type: 'bronze', name, price: 0, daily: 0.5, started: now, last: now, expires: now + CARD_DAYS * DAY };
+  const card = { uid: crypto.randomUUID(), type: 'bronze', name, price: 0, daily: 0.05, started: now, last: now, expires: now + CARD_DAYS * DAY };
   await saveUser(u, { bronze_claimed: true, cards: [...(u.cards || []), card], activity: act(u, 'Claimed free Bronze card') });
   return view(w.id);
 }));
@@ -369,7 +369,7 @@ app.post('/api/webhook', async (req, res) => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           chat_id: m.chat.id,
-          text: '⚡ Welcome to TonXCrypto!\n\nClaim your FREE Bronze Mining Card ($0.50/day), complete tasks, and earn daily rewards.',
+          text: '⚡ Welcome to TonXCrypto!\n\nClaim your FREE Bronze Mining Card ($0.05/day), complete tasks, and earn daily rewards.',
           reply_markup: { inline_keyboard: [[{ text: '🚀 Open TonXCrypto', web_app: { url } }]] },
         }),
       });
