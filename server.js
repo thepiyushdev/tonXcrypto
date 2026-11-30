@@ -23,7 +23,7 @@ const CARDS = {
   diamond:  { name: "Diamond",           price: 500, daily: 130, pct: 26 },
 };
 const DEFAULTS = {
-  id: 1, monetag_zone_id: '', ad_reward: 0.005, daily_ad_limit: 20, min_deposit: 5, min_withdraw: 5,
+  id: 1, monetag_zone_id: '', ad_reward: 0.005, daily_ad_limit: 20, min_deposit: 5, min_withdraw: 30,
   withdraw_fee: 5, referral_bonus: 0.05, referral_commission: 15, bot_username: 'Tonxcryptoo_bot',
   ton_address: '', ton_qr_url: '', usdt_address: '', usdt_qr_url: '',
 };
@@ -155,7 +155,7 @@ app.post('/api/claim-bronze', h(async (req) => {
   if (u.bronze_claimed) throw err(400, 'Bronze card already claimed');
   const name = clean(req.body.name, 20).replace(/[^\p{L}\p{N} ._-]/gu, '') || w.first_name || 'Miner';
   const now = Date.now();
-  const card = { uid: crypto.randomUUID(), type: 'bronze', name, price: 0, daily: 0.1, started: now, last: now, expires: now + CARD_DAYS * DAY };
+  const card = { uid: crypto.randomUUID(), type: 'bronze', name, price: 0, daily: 0.5, started: now, last: now, expires: now + CARD_DAYS * DAY };
   await saveUser(u, { bronze_claimed: true, cards: [...(u.cards || []), card], activity: act(u, 'Claimed free Bronze card') });
   return view(w.id);
 }));
@@ -369,7 +369,7 @@ app.post('/api/webhook', async (req, res) => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           chat_id: m.chat.id,
-          text: '⚡ Welcome to TonXCrypto!\n\nClaim your FREE Bronze Mining Card ($0.10/day), complete tasks, and earn daily rewards.',
+          text: '⚡ Welcome to TonXCrypto!\n\nClaim your FREE Bronze Mining Card ($0.50/day), complete tasks, and earn daily rewards.',
           reply_markup: { inline_keyboard: [[{ text: '🚀 Open TonXCrypto', web_app: { url } }]] },
         }),
       });

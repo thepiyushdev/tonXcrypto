@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>tonXcrypto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{--bg:#f4f6fa;--card:#fff;--txt:#111827;--mut:#6b7280;--line:#e5e8ef;--blue:#1e88e5;--ok:#16a34a;--bad:#e11d48;--sh:0 2px 12px rgba(17,24,39,.07)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{touch-action:manipulation}
-html,body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 "Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 button{font-family:inherit;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 #app{max-width:520px;margin:0 auto;padding:14px 14px calc(100px + env(safe-area-inset-bottom));padding-top:calc(14px + env(safe-area-inset-top))}
 h3{margin:22px 4px 10px;font-size:17px}
@@ -182,8 +183,8 @@ V.mining = () => {
   const u = S.user, nm = TU.first_name || 'Miner';
   return `<div class="hero"><div class="lbl">Total balance</div><div class="big">${usd(u.balance + u.deposit_balance)}</div><div class="sub">Earning/day: ${usd(S.daily)} · Withdrawable ${usd(u.balance)}</div>
   <div class="hbtns"><button type="button" data-a="go" data-v="deposit">↓ Deposit</button><button type="button" data-a="go" data-v="withdraw">↑ Withdraw</button></div></div>
-  ${u.bronze_claimed ? '' : `<div class="glass"><b>Free Bronze Card</b><br><small>$0.10 per day for 30 days. Your name is printed on the card.</small><div style="height:12px"></div>
-  ${mc({ type: 'bronze', cls: 'reveal', id: 'bcard', title: 'Bronze', custom: nm, cid: 'bcustom', daily: 0.1, sub: '$3.00 / 30 days • Free', pill: '<span class="pill">Free</span>' })}
+  ${u.bronze_claimed ? '' : `<div class="glass"><b>Free Bronze Card</b><br><small>$0.50 per day for 30 days. Your name is printed on the card.</small><div style="height:12px"></div>
+  ${mc({ type: 'bronze', cls: 'reveal', id: 'bcard', title: 'Bronze', custom: nm, cid: 'bcustom', daily: 0.5, sub: '$15.00 / 30 days • Free', pill: '<span class="pill">Free</span>' })}
   <label>Name on card</label><input id="f_bname" maxlength="20" placeholder="Name on card" value="${esc(nm)}"><button class="btn" type="button" data-a="claim">Claim free card</button></div>`}
   <div class="glass"><div class="mut">Mined so far</div><div class="big" id="tick" style="margin:2px 0 12px">$0.000000</div><button class="btn" type="button" data-a="collect">Collect</button></div>
   <h3>Active cards</h3>${cardsList()}<h3>Activity</h3>${activity()}`;
