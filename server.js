@@ -313,6 +313,16 @@ app.delete('/api/admin/tasks', admin, h(async (req) => {
   return { ok: true };
 }));
 
+async function notify(chatId, text) {
+  if (!BOT_TOKEN) return;
+  try {
+    await fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendMessage', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: chatId, text }),
+    });
+  } catch (e) { console.error('[notify]', e.message); }
+}
+
 // claim a pending row atomically so it can only be processed once
 async function claim(table, id, action) {
   const { data, error } = await db.from(table).update({ status: action === 'approve' ? 'approved' : 'rejected' })
@@ -334,7 +344,11 @@ app.post('/api/admin/withdraw-action', admin, h(async (req) => {
   const { id, action } = req.body;
   if (!['approve', 'reject'].includes(action)) throw err(400, 'Invalid action');
   const w = await claim('withdrawals', id, action);
-  if (action === 'approve') await adj(w.tg_id, { tw: num(w.amount) });
+  if (action === 'approve') {
+    await adj(w.tg_id, { tw: num(w.amount) });
+    const amt = num(w.amount), fee = num(w.fee);
+    await notify(w.tg_id, '✅ Withdrawal Successful!\n\nAmount: $' + amt.toFixed(2) + '\nFee: $' + fee.toFixed(2) + '\nYou received: $' + (amt - fee).toFixed(2) + '\nMethod: ' + String(w.method).replace('_', ' ') + '\n\nThank you for using TonXCrypto! 🚀');
+  }
   else await adj(w.tg_id, { b: num(w.amount) }); // refund
   return { ok: true };
 }));
