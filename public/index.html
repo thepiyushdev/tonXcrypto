@@ -4,66 +4,90 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>tonXcrypto</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--bg:#f4f6fa;--card:#fff;--txt:#111827;--mut:#6b7280;--line:#e5e8ef;--blue:#1e88e5;--ok:#16a34a;--bad:#e11d48;--sh:0 2px 12px rgba(17,24,39,.07)}
+:root{--bg:#f7f9fc;--txt:#0f172a;--mut:#64748b;--line:#edf1f7;--blue:#0066e6;--ok:#16a34a;--bad:#e11d48;--sh:0 4px 20px rgba(15,23,42,.04)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{touch-action:manipulation}
-html,body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 "Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.4 'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 button{font-family:inherit;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
-#app{max-width:520px;margin:0 auto;padding:14px 14px calc(100px + env(safe-area-inset-bottom));padding-top:calc(14px + env(safe-area-inset-top))}
-h3{margin:22px 4px 10px;font-size:17px}
-small,.mut{color:var(--mut);font-size:13px}
-.glass{background:var(--card);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:var(--sh)}
-.hero{background:linear-gradient(135deg,#2596f3,#0b66d0);color:#fff;border-radius:24px;padding:22px 20px 18px;margin-bottom:14px;box-shadow:0 12px 28px rgba(11,102,208,.28)}
-.hero .lbl{opacity:.85;font-size:14px}.hero .big{font-size:38px;font-weight:800;letter-spacing:-.8px;margin:2px 0 2px;font-variant-numeric:tabular-nums}
-.hero .sub{opacity:.9;font-size:14px}
+#app{max-width:520px;margin:0 auto;padding:14px 14px calc(112px + env(safe-area-inset-bottom));padding-top:calc(14px + env(safe-area-inset-top))}
+h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.4px}h3{margin:22px 4px 10px;font-size:16px;font-weight:700}
+small,.mut{color:var(--mut);font-size:13px}small{display:block}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:12px;box-shadow:var(--sh)}
+.hd{display:flex;justify-content:space-between;align-items:center;margin:2px 2px 14px}
+.bp{background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px;color:var(--blue);box-shadow:var(--sh)}
+.hero{background:linear-gradient(135deg,#1e90ff,#0062e6);color:#fff;border-radius:24px;padding:20px;margin-bottom:12px;box-shadow:0 12px 28px rgba(0,98,230,.26)}
+.hero .lbl{opacity:.88;font-size:14px;font-weight:500}.hero .big{font-size:38px;font-weight:800;letter-spacing:-1px;margin:2px 0}.hero .sub{opacity:.92;font-size:14px;font-weight:500}
 .hbtns{display:flex;gap:10px;margin-top:18px}
-.hbtns button{flex:1;min-height:46px;border-radius:14px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.2);color:#fff;font-weight:700;font-size:15px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.hbtns button:active{background:rgba(255,255,255,.34)}
-.big{font-size:30px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
-.btn{display:block;width:100%;min-height:48px;border:0;border-radius:14px;padding:13px;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(135deg,#2596f3,#0b66d0)}
-.btn:active{transform:scale(.98)}.btn:disabled{opacity:.5;cursor:default}.btn.ghost{background:#eef2f8;color:var(--txt)}
-input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:13px;color:var(--txt);font-size:16px;margin:6px 0 10px;outline:none}
-input:focus{border-color:var(--blue);background:#fff}label{font-size:13px;color:var(--mut)}
-.seg{display:flex;gap:8px;margin:6px 0 12px;background:#e9edf4;border-radius:14px;padding:4px}
-.seg button{flex:1;min-height:40px;border-radius:11px;border:0;background:transparent;color:var(--mut);font-weight:700;font-size:14px}
-.seg button.on{background:#fff;color:var(--blue);box-shadow:var(--sh)}
-.item{display:flex;justify-content:space-between;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+.hbtns button{flex:1;min-height:46px;border-radius:14px;font-weight:700;font-size:15px}
+.hbtns .w{background:#fff;color:#0066e6;border:0}.hbtns .g{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.hbtns button:active{transform:scale(.97)}
+.btn{display:block;width:100%;min-height:46px;border:0;border-radius:14px;padding:12px;font-size:15px;font-weight:700;color:#fff;background:linear-gradient(135deg,#1682ff,#0066e6)}
+.btn:active{transform:scale(.98)}.btn:disabled{opacity:.5;cursor:default}
+.btn.line{background:#fff;color:var(--txt);border:1px solid #dbe3ee}.btn.soft{background:#eef5ff;color:var(--blue)}
+input{width:100%;background:#f7f9fc;border:1px solid var(--line);border-radius:14px;padding:13px;color:var(--txt);font:inherit;font-size:16px;margin:6px 0 12px;outline:none}
+input:focus{border-color:#1682ff;background:#fff}label{font-size:13px;font-weight:600;color:var(--mut)}
+.mined{display:flex;gap:14px;align-items:center;justify-content:space-between}.mined .st{width:128px;display:flex;flex-direction:column;gap:8px;flex-shrink:0}
+.grn{color:var(--ok);font-size:25px;font-weight:800;letter-spacing:-.5px;margin:3px 0}
+.cc{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;text-align:left;font:inherit;color:var(--txt)}.cc b{font-size:16px}
+.gbtn{background:none;border:0;display:block;width:100%;text-align:center;font:inherit;color:var(--txt)}
+.gift{width:120px;height:120px}.gift.shake{animation:sh .35s}
+@keyframes sh{20%{transform:rotate(-9deg) scale(1.05)}40%{transform:rotate(8deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(4deg)}}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.th{width:44px;height:30px;border-radius:8px;flex-shrink:0;position:relative;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+.th::after{content:"";position:absolute;left:6px;top:6px;width:9px;height:7px;border-radius:2px;background:rgba(255,255,255,.9)}
+.li{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.li:last-of-type{border:0}.li .m{flex:1;min-width:0}.li b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{display:inline-block;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800;letter-spacing:.4px}.tag.ok{background:#dcfce7;color:#15803d}.tag.bl{background:#e0eeff;color:#0066e6}
+.item{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
 .pos{color:var(--ok)}.neg{color:var(--bad)}
-.note{background:#fff7e6;border:1px solid #fde1a6;color:#8a5a00;border-radius:14px;padding:12px;margin-bottom:12px;font-size:14px}
-.qr{display:block;margin:4px auto 12px;width:200px;height:200px;border-radius:14px;border:1px solid var(--line);padding:8px;background:#fff}
-.addr{word-break:break-all;background:var(--bg);border-radius:12px;padding:10px;font-size:13px;margin:4px 0 10px}
-
-/* metallic cards */
-.mc{position:relative;overflow:hidden;border-radius:20px;min-height:176px;padding:16px;margin-bottom:12px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;text-shadow:0 1px 2px rgba(0,0,0,.35);box-shadow:0 8px 20px rgba(17,24,39,.2);isolation:isolate}
-.mc::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 1px,transparent 1px 14px),repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,transparent 1px 14px),linear-gradient(115deg,transparent 28%,rgba(255,255,255,.34) 46%,transparent 62%)}
-.mc .wm{position:absolute;right:-18px;bottom:-22px;width:150px;height:150px;opacity:.14;z-index:0;pointer-events:none;fill:none;stroke:#fff;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
-.mc .top,.mc .bot{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.mc .bot{align-items:flex-end}
-.pf{font-size:26px;font-weight:800;letter-spacing:-.5px;line-height:1.1}.ps{font-size:12.5px;opacity:.92;margin-top:3px}
-.chip{width:44px;height:33px;flex-shrink:0;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
-.cn{font-size:18px;font-weight:800}.cu{font-size:14px;letter-spacing:1.5px;margin-top:2px;opacity:.95;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pill{position:relative;z-index:3;min-height:42px;padding:10px 20px;border:0;border-radius:999px;background:#fff;color:#111827;font-weight:800;font-size:15px;text-shadow:none;box-shadow:0 3px 10px rgba(0,0,0,.2);white-space:nowrap}
-.pill:active{transform:scale(.96)}span.pill{display:inline-flex;align-items:center;cursor:default;font-size:13px;min-height:36px;padding:8px 14px}
+/* metallic store cards */
+.sc{border-radius:22px;overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:var(--sh);margin-bottom:14px}
+.sv{position:relative;isolation:isolate;overflow:hidden;color:#fff;padding:16px;min-height:158px;display:flex;flex-direction:column;justify-content:space-between;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.sv.solo{border-radius:22px;margin-bottom:12px;box-shadow:0 10px 24px rgba(15,23,42,.18)}
+.sv::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.06) 0 1px,transparent 1px 16px),repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 1px,transparent 1px 16px),linear-gradient(115deg,transparent 26%,rgba(255,255,255,.38) 44%,transparent 60%)}
+.sv .top,.sv .bot{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.pf{display:flex;align-items:center;gap:7px;font-size:26px;font-weight:800;letter-spacing:-.6px;line-height:1.1}.pf svg{width:22px;height:22px;flex-shrink:0}
+.ps{font-size:13px;opacity:.95;margin-top:5px;font-weight:500}.pc{font-style:normal;background:rgba(255,255,255,.24);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:2px 9px;margin-left:4px;font-size:11.5px;font-weight:700}
+.chip{width:34px;height:27px;flex-shrink:0;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
+.mt{font-size:12px;opacity:.9;font-weight:500}.tn{font-size:19px;font-weight:800;letter-spacing:1.2px}.cu{font-size:14px;letter-spacing:1.4px;margin-top:3px;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ab{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;background:#fff}.ab b{font-size:16px}
+.buy{min-height:42px;padding:10px 18px;border:0;border-radius:14px;background:linear-gradient(135deg,#1682ff,#0066e6);color:#fff;font-weight:800;font-size:15px;white-space:nowrap}.buy:active{transform:scale(.96)}
 .reveal{animation:rv .55s cubic-bezier(.2,.8,.2,1)}@keyframes rv{from{transform:perspective(700px) rotateY(-70deg) scale(.85);opacity:0}to{transform:none;opacity:1}}
-.pop{animation:pp .45s ease-in forwards}@keyframes pp{50%{transform:perspective(700px) rotateY(180deg) scale(1.05)}100%{transform:perspective(700px) rotateY(360deg) scale(.9);opacity:.2}}
-
-nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;padding:8px 6px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px rgba(17,24,39,.08)}
-nav div{display:flex;gap:2px;max-width:520px;margin:0 auto}
-nav button{flex:1;min-width:0;border:0;background:none;color:#6b7280;font-size:10.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;border-radius:16px;transition:background .15s,color .15s}
-nav button.on{background:#1e88e5;color:#fff}
+/* forms */
+.gw{display:flex;width:100%;align-items:center;gap:14px;text-align:left;font:inherit;color:var(--txt);background:#fff;border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:12px;box-shadow:var(--sh)}
+.gw:active{transform:scale(.99)}.gw .m{flex:1}.gw b{font-size:16px;display:block}
+.ci{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff;font-weight:800;font-size:20px}.ci svg{width:24px;height:24px}
+.info{background:#eaf3ff;border:1px solid #cfe3ff;color:#1b4f99;border-radius:16px;padding:12px 14px;margin-bottom:12px;font-size:13.5px}
+.warn{background:#fff7e6;border:1px solid #fde1a6;color:#8a5a00;border-radius:16px;padding:12px 14px;margin-bottom:12px;font-size:13.5px}
+.qr{display:block;margin:2px auto 12px;width:196px;height:196px;border-radius:16px;border:1px solid var(--line);padding:8px;background:#fff}
+.addr{display:flex;align-items:center;gap:8px;background:#f7f9fc;border:1px solid var(--line);border-radius:14px;padding:10px 10px 10px 12px;margin:6px 0 12px}
+.addr span{flex:1;word-break:break-all;font-size:13px}.ic{width:38px;height:38px;border:0;border-radius:10px;background:#e0eeff;color:var(--blue);display:flex;align-items:center;justify-content:center;flex-shrink:0}.ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.seg{display:flex;gap:6px;background:#eef2f7;border-radius:14px;padding:4px;margin:6px 0 12px}.seg button{flex:1;min-height:40px;border:0;border-radius:11px;background:transparent;color:var(--mut);font-weight:700;font-size:14px}.seg button.on{background:#fff;color:var(--blue);box-shadow:var(--sh)}
+.amt{position:relative}.amt input{padding-right:70px}.amt button{position:absolute;right:8px;top:12px;height:34px;padding:0 12px;border:0;border-radius:10px;background:#e0eeff;color:var(--blue);font-weight:800;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.stats div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 8px;text-align:center}.stats b{display:block;font-size:15px}
+.brk{background:#f1f4f8;border-radius:14px;padding:12px 14px;margin-bottom:14px}.brk div{display:flex;justify-content:space-between;padding:4px 0;font-size:14px}.brk div:last-child{border-top:1px solid #e2e8f0;margin-top:4px;padding-top:8px;font-weight:700}
+.tk{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:14px;margin-bottom:10px;box-shadow:var(--sh)}.tk .m{flex:1;min-width:0}.tk b{display:block}
+.rw{color:var(--ok);font-weight:700;font-size:13.5px}
+.pill{min-height:38px;padding:8px 18px;border:0;border-radius:999px;background:linear-gradient(135deg,#1682ff,#0066e6);color:#fff;font-weight:700;font-size:14px;flex-shrink:0}.pill:disabled{background:#e2e8f0;color:#94a3b8;cursor:default}.pill:active{transform:scale(.96)}
+.back{background:none;border:0;color:var(--blue);font-weight:700;font-size:14px;padding:4px 0;margin-bottom:6px}
+/* nav */
+nav{position:fixed;z-index:20;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:496px;margin:0 auto;border-radius:28px;padding:7px;background:linear-gradient(135deg,#1682ff,#0066e6);box-shadow:0 10px 28px rgba(0,102,230,.32)}
+nav div{display:flex;gap:2px}
+nav button{flex:1;min-width:0;border:0;background:transparent;color:rgba(255,255,255,.82);font-size:10px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px clamp(1px,1.2vw,10px);border-radius:20px;transition:background .15s,color .15s}
+nav button.on{background:#fff;color:#0066e6;font-weight:800}
 nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .tab{animation:fd .2s ease}@keyframes fd{from{opacity:0;transform:translateY(5px)}}
-#toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-110px);background:#111827;color:#fff;padding:12px 18px;border-radius:14px;z-index:80;transition:transform .25s;max-width:90%;text-align:center;font-size:14px;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-110px);background:#0f172a;color:#fff;padding:12px 18px;border-radius:14px;z-index:80;transition:transform .25s;max-width:90%;text-align:center;font-size:14px;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 #toast.show{transform:translate(-50%,0)}#toast.err{background:var(--bad)}#toast.ok{background:var(--ok)}
-#modal{position:fixed;inset:0;z-index:60;background:rgba(17,24,39,.5);display:flex;align-items:flex-end;justify-content:center;padding:16px}
-#modal[hidden]{display:none}
+#modal{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.5);display:flex;align-items:flex-end;justify-content:center;padding:16px}#modal[hidden]{display:none}
 #modal .box{background:#fff;border-radius:22px;padding:20px;width:100%;max-width:420px;margin-bottom:env(safe-area-inset-bottom);animation:fd .2s ease}
 #modal h4{margin:0 0 6px;font-size:18px}#modal p{margin:0 0 16px;color:var(--mut)}
 #modal .acts{display:flex;gap:10px}#modal .acts button{flex:1;min-height:48px;border:0;border-radius:14px;font-weight:700;font-size:16px}
-#m_no{background:#eef2f8;color:var(--txt)}#m_ok{background:var(--blue);color:#fff}
+#m_no{background:#eef2f7;color:var(--txt)}#m_ok{background:var(--blue);color:#fff}
 #splash{position:fixed;inset:0;z-index:100;background:linear-gradient(135deg,#2596f3,#0b66d0);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;transition:opacity .5s ease,visibility .5s}
 #splash.hide{opacity:0;visibility:hidden;pointer-events:none}
 #splash .logo{width:104px;height:104px;fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;margin-bottom:10px;filter:drop-shadow(0 0 10px rgba(255,255,255,.8)) drop-shadow(0 0 26px rgba(255,255,255,.4));animation:glow 1.8s ease-in-out infinite}
@@ -76,10 +100,6 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;st
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<linearGradient id="chipg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2b8"/><stop offset=".5" stop-color="#e8b94a"/><stop offset="1" stop-color="#b8841c"/></linearGradient>
-<linearGradient id="chips" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#c3cad6"/><stop offset="1" stop-color="#8b94a6"/></linearGradient>
-</defs></svg>
 <div id="toast"></div>
 <div id="modal" hidden><div class="box"><h4></h4><p></p><div class="acts"><button id="m_no" type="button">Cancel</button><button id="m_ok" type="button">Confirm</button></div></div></div>
 <div id="splash"><svg class="logo" viewBox="0 0 56 56" aria-hidden="true"><path d="M8 12h40L28 46z"/><path d="M21 17l14 14M35 17 21 31"/></svg><div class="t">TonXCrypto</div><div class="s">Initializing mining engine…</div><div class="bar"><i></i></div></div>
@@ -87,14 +107,15 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;st
 <nav><div id="nav"></div></nav>
 <script>
 const tg = window.Telegram && Telegram.WebApp;
-if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor('#f4f6fa'); tg.setBackgroundColor('#f4f6fa'); } catch (e) {} }
+if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor('#f7f9fc'); tg.setBackgroundColor('#f7f9fc'); } catch (e) {} }
 const TU = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || { id: 'demo_user', first_name: 'Demo', username: 'demo_user' };
 const REF = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(location.search).get('ref') || '';
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const usd = (n) => '$' + (+n || 0).toFixed(2);
+const usd = (n, d = 2) => '$' + (+n || 0).toFixed(d);
 const hap = () => { try { tg.HapticFeedback.impactOccurred('light'); } catch (e) {} };
-let S = null, tab = 'mining', F = {}, busy = false, tapCount = 0;
+const BRONZE_DAILY = 0.5, AD_EVERY = 5; // AD_EVERY: show a Monetag ad every Nth tap (0 = off)
+let S = null, tab = 'mining', F = {}, busy = false, G = { step: 0, taps: 3, shake: false }, T = {}, taps = 0, adShowing = false;
 
 const ICON = {
   mining: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
@@ -106,19 +127,18 @@ const ICON = {
 };
 const TABS = [['mining', 'Mining'], ['cards', 'Cards'], ['tasks', 'Tasks'], ['deposit', 'Deposit'], ['withdraw', 'Withdraw'], ['referral', 'Referral']];
 const GRAD = {
-  bronze: '#d9954f,#a8692c 45%,#6a3d17', copper: '#e8a070,#b8693a 45%,#7a4220', ruby: '#ff6b87,#d02653 45%,#8a1034',
-  sapphire: '#5b9bff,#2a56d6 45%,#1a2f8f', platinum: '#c9d2e3,#8793ad 45%,#525d77', gold: '#ffd75e,#e0a216 45%,#9a6204',
-  obsidian: '#59607a,#262b3b 45%,#0b0d14', diamond: '#8df0ff,#4aa8ee 45%,#3b4fd0'
+  bronze: '#e0a35f,#a8692c 45%,#6a3d17', copper: '#eeab7c,#b8693a 45%,#7a4220', ruby: '#ff6b87,#d02653 45%,#8a1034',
+  sapphire: '#5b9bff,#2a56d6 45%,#1a2f8f', platinum: '#cdd6e6,#8793ad 45%,#525d77', gold: '#ffdc66,#e0a216 45%,#9a6204',
+  obsidian: '#5d647e,#262b3b 45%,#0b0d14', diamond: '#8df0ff,#4aa8ee 45%,#3b4fd0'
 };
-const SILVER = ['platinum', 'sapphire', 'diamond', 'obsidian'];
 const NAMES = { bronze: 'Bronze' };
 const grad = (t) => `background:linear-gradient(135deg,${GRAD[t] || GRAD.copper})`;
-const CHIP = (t) => `<svg class="chip" viewBox="0 0 40 30" aria-hidden="true"><rect x="1" y="1" width="38" height="28" rx="6" fill="url(#${SILVER.includes(t) ? 'chips' : 'chipg'})"/><path d="M1 10h38M1 20h38M14 1v28M26 1v28" stroke="#6b5214" stroke-opacity=".5" fill="none"/><rect x="14" y="10" width="12" height="10" rx="2" fill="none" stroke="#6b5214" stroke-opacity=".6"/></svg>`;
-const WM = '<svg class="wm" viewBox="0 0 56 56" aria-hidden="true"><path d="M8 12h40L28 46z"/><path d="M28 12v34"/></svg>';
-function mc(o) {
-  return `<div class="mc ${o.cls || ''}" ${o.id ? `id="${o.id}"` : ''} style="${grad(o.type)}">${WM}
-  <div class="top"><div><div class="pf">${usd(o.daily)} / day</div><div class="ps">${esc(o.sub)}</div></div>${CHIP(o.type)}</div>
-  <div class="bot"><div><div class="cn">${esc(o.title)}</div>${o.custom != null ? `<div class="cu" ${o.cid ? `id="${o.cid}"` : ''}>${esc(o.custom)}</div>` : ''}</div>${o.pill || ''}</div></div>`;
+const GEM = '<svg viewBox="0 0 24 24" fill="rgba(255,255,255,.95)" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M9 3l3 6 3-6M12 21 9 9m3 12 3-12" stroke="rgba(0,0,0,.18)" fill="none"/></svg>';
+const CHIP = '<svg class="chip" viewBox="0 0 28 22" aria-hidden="true"><rect x=".5" y=".5" width="27" height="21" rx="6" fill="rgba(255,255,255,.93)"/><path d="M.5 8h27M.5 14h27M10 .5v21M18 .5v21" stroke="#0066e6" stroke-opacity=".28" fill="none"/></svg>';
+function visual(o) {
+  return `<div class="sv ${o.cls || ''}" ${o.id ? `id="${o.id}"` : ''} style="${grad(o.type)}${o.st || ''}"><div class="top"><div><div class="pf">${GEM}<span>${usd(o.daily)} / day</span></div>
+  <div class="ps">${esc(o.sub)}${o.pct ? `<i class="pc">${o.pct}% Daily</i>` : ''}</div></div>${CHIP}</div>
+  <div class="bot"><div><div class="mt">${esc(o.tag)}</div><div class="tn">${esc(o.tier)}</div>${o.custom != null ? `<div class="cu" ${o.cid ? `id="${o.cid}"` : ''}>${esc(o.custom)}</div>` : ''}</div></div></div>`;
 }
 
 /* ---------- helpers ---------- */
@@ -166,59 +186,83 @@ async function run(btn, p, body, okMsg) {
 
 /* ---------- views ---------- */
 const daysLeft = (c) => Math.max(0, Math.ceil((c.expires - Date.now()) / 864e5));
-function cardsList() {
-  if (!S.cards.length) return '<div class="glass mut">No active cards yet. Claim your free card or visit the Cards tab.</div>';
-  return S.cards.map((c) => {
-    const base = (S.catalog[c.type] && S.catalog[c.type].name) || NAMES[c.type] || c.type;
-    return mc({ type: c.type, title: base, custom: c.name !== base ? c.name : null, daily: c.daily, sub: `${usd(c.daily * 30)} / 30 days • Active`, pill: `<span class="pill">${daysLeft(c)} days left</span>` });
-  }).join('');
-}
+const total = () => S.user.balance + S.user.deposit_balance;
 function activity() {
   const a = S.user.activity;
-  if (!a.length) return '<div class="glass mut">Your activity will show up here.</div>';
-  return '<div class="glass">' + a.map((x) => `<div class="item"><div>${esc(x.text)}<br><small>${new Date(x.t).toLocaleString()}</small></div>${x.amt == null ? '' : `<b class="${x.amt < 0 ? 'neg' : 'pos'}">${x.amt < 0 ? '-' : '+'}${usd(Math.abs(x.amt))}</b>`}</div>`).join('') + '</div>';
+  if (!a.length) return '<div class="card mut">Your activity will show up here.</div>';
+  return '<div class="card">' + a.map((x) => `<div class="item"><div>${esc(x.text)}<small>${new Date(x.t).toLocaleString()}</small></div>${x.amt == null ? '' : `<b class="${x.amt < 0 ? 'neg' : 'pos'}">${x.amt < 0 ? '-' : '+'}${usd(Math.abs(x.amt))}</b>`}</div>`).join('') + '</div>';
+}
+function bronzeFlow() {
+  if (S.user.bronze_claimed) return '';
+  if (G.step === 0) return `<button type="button" class="card cc" data-a="gift0"><div><b>Claim your free Bronze card</b><small>Mine ${usd(BRONZE_DAILY)} every day →</small></div><svg class="gift" style="width:54px;height:54px" viewBox="0 0 120 120"><rect x="18" y="52" width="84" height="56" rx="10" fill="#1e90ff"/><rect x="12" y="38" width="96" height="22" rx="8" fill="#0066e6"/><rect x="54" y="38" width="12" height="70" fill="#ffd75e"/></svg></button>`;
+  if (G.step === 1) {
+    return `<div class="card" style="text-align:center"><button type="button" class="gbtn" data-a="gift"><svg class="gift ${G.shake ? 'shake' : ''}" viewBox="0 0 120 120"><rect x="18" y="52" width="84" height="56" rx="10" fill="#1e90ff"/><rect x="12" y="38" width="96" height="22" rx="8" fill="#0066e6"/><rect x="54" y="38" width="12" height="70" fill="#ffd75e"/><path d="M60 38c-14-22-34-14-26-4s26 4 26 4zM60 38c14-22 34-14 26-4s-26 4-26 4z" fill="#ffd75e"/></svg>
+    <div style="font-weight:800;font-size:17px;margin-top:6px">Tap to open (${G.taps})</div><small>Your free Bronze card is inside</small></button></div>`;
+  }
+  const nm = TU.first_name || 'Miner';
+  return `<div class="card"><b>Your Bronze card</b>${visual({ type: 'bronze', cls: 'solo reveal', id: 'bcard', st: ';margin-top:12px', daily: BRONZE_DAILY, sub: usd(BRONZE_DAILY * 30) + '/ 30 days', tag: 'Mining card · Free', tier: 'BRONZE', custom: nm, cid: 'bcustom' })}
+  <label>Name your card</label><input id="f_bname" maxlength="20" placeholder="Name your card" value="${esc(nm)}"><button class="btn" type="button" data-a="claim">Save</button></div>`;
 }
 const V = {};
 V.mining = () => {
-  const u = S.user, nm = TU.first_name || 'Miner';
-  return `<div class="hero"><div class="lbl">Total balance</div><div class="big">${usd(u.balance + u.deposit_balance)}</div><div class="sub">Earning/day: ${usd(S.daily)} · Withdrawable ${usd(u.balance)}</div>
-  <div class="hbtns"><button type="button" data-a="go" data-v="deposit">↓ Deposit</button><button type="button" data-a="go" data-v="withdraw">↑ Withdraw</button></div></div>
-  ${u.bronze_claimed ? '' : `<div class="glass"><b>Free Bronze Card</b><br><small>$0.50 per day for 30 days. Your name is printed on the card.</small><div style="height:12px"></div>
-  ${mc({ type: 'bronze', cls: 'reveal', id: 'bcard', title: 'Bronze', custom: nm, cid: 'bcustom', daily: 0.5, sub: '$15.00 / 30 days • Free', pill: '<span class="pill">Free</span>' })}
-  <label>Name on card</label><input id="f_bname" maxlength="20" placeholder="Name on card" value="${esc(nm)}"><button class="btn" type="button" data-a="claim">Claim free card</button></div>`}
-  <div class="glass"><div class="mut">Mined so far</div><div class="big" id="tick" style="margin:2px 0 12px">$0.000000</div><button class="btn" type="button" data-a="collect">Collect</button></div>
-  <h3>Active cards</h3>${cardsList()}<h3>Activity</h3>${activity()}`;
+  const u = S.user, n = S.cards.length, md = n ? Math.max(...S.cards.map(daysLeft)) : 0;
+  return `<div class="hero"><div class="lbl">Total balance</div><div class="big">${usd(total(), 3)}</div><div class="sub">Earning ${usd(S.daily)}/day</div>
+  <div class="hbtns"><button type="button" class="w" data-a="go" data-v="deposit">↓ Deposit</button><button type="button" class="g" data-a="go" data-v="withdraw">↑ Withdraw</button></div></div>
+  <div class="card mined"><div><div class="mut" style="font-weight:600">Mined so far</div><div class="grn" id="tick">$0.000000</div><small>${n} card${n === 1 ? '' : 's'} · ${usd(S.daily)}/day · ${md} days</small></div>
+  <div class="st"><button class="btn" type="button" data-a="collect">Collect</button><button class="btn line" type="button" data-a="go" data-v="withdraw">Withdraw</button></div></div>
+  ${bronzeFlow()}
+  <div class="card"><div class="row"><b style="font-size:16px">My mining cards</b><span class="tag bl">${n} owned</span></div><div style="height:6px"></div>
+  ${n ? S.cards.map((c) => `<div class="li"><div class="th" style="${grad(c.type)}"></div><div class="m"><b>${esc(c.name)}</b><small>${usd(c.daily)}/day · ${daysLeft(c)} days left</small></div><span class="tag ok">MINING</span></div>`).join('') : '<div class="mut" style="padding:10px 0">No active cards yet.</div>'}
+  <div style="height:12px"></div><button class="btn" type="button" data-a="go" data-v="cards">Get more cards</button></div>
+  <h3>Recent activity</h3>${activity()}`;
 };
-V.cards = () => `<h3 style="margin-top:4px">Mining cards</h3><small style="margin:0 4px 12px;display:block">Each card mines for 30 days. Paid from your deposit balance first.</small>` +
-  Object.entries(S.catalog).map(([k, c]) => mc({ type: k, title: c.name, daily: c.daily, sub: `${usd(c.daily * 30)} / 30 days • ${c.pct}% Daily`, pill: `<button class="pill" type="button" data-a="buy" data-v="${k}">Buy ${usd(c.price)}</button>` })).join('');
+V.cards = () => `<div class="hd"><h2>Mining Cards</h2><span class="bp">${usd(total(), 3)}</span></div>` +
+  Object.entries(S.catalog).map(([k, c]) => `<div class="sc">${visual({ type: k, daily: c.daily, sub: usd(c.daily * 30) + '/ 30 days', pct: c.pct, tag: 'Mining card · $' + c.price, tier: c.name.toUpperCase() })}
+  <div class="ab"><div><b>${esc(c.name)}</b><small>Income ${c.pct}% per day · ${usd(c.daily)}/day · ${usd(c.daily * 30, 0)}/30 days</small></div><button class="buy" type="button" data-a="buy" data-v="${k}">Buy · $${c.price}</button></div></div>`).join('');
 V.tasks = () => {
   const s = S.settings, u = S.user, on = /^\d+$/.test(s.monetag_zone_id || ''), left = u.ads_today < s.daily_ad_limit;
-  return `<h3 style="margin-top:4px">Tasks</h3><div class="glass"><b>Watch an ad</b><br><small>Reward ${usd(s.ad_reward)} · ${u.ads_today}/${s.daily_ad_limit} today</small>
-  <div style="height:12px"></div><button class="btn" type="button" data-a="ad" ${on && left ? '' : 'disabled'}>${on ? (left ? 'Watch ad' : 'Daily limit reached') : 'Ads unavailable'}</button></div>
-  <h3>Partner tasks</h3>` + (S.tasks.length ? S.tasks.map((t) => `<div class="glass"><b>${esc(t.title)}</b><br><small>Reward ${usd(t.reward)}</small><div style="height:12px"></div><button class="btn ${t.done ? 'ghost' : ''}" type="button" data-a="task" data-v="${t.id}" ${t.done ? 'disabled' : ''}>${t.done ? 'Completed' : 'Start task'}</button></div>`).join('') : '<div class="glass mut">No partner tasks right now. Check back soon.</div>');
+  const ico = (bg, p) => `<div class="ci" style="background:${bg}"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg></div>`;
+  const now = Date.now();
+  return `<div class="hd"><h2>Tasks</h2><span class="bp">${usd(total(), 3)}</span></div>
+  <div class="tk">${ico('#ff8a3d', '<path d="m9 7 8 5-8 5z" fill="#fff"/>')}<div class="m"><b>Watch an ad</b><span class="rw">+${usd(s.ad_reward, 3)}</span> <small style="display:inline">· ${u.ads_today}/${s.daily_ad_limit} today</small></div>
+  <button class="pill" type="button" data-a="ad" ${on && left ? '' : 'disabled'}>${on ? (left ? 'Watch' : 'Limit') : 'Soon'}</button></div>` +
+    (S.tasks.length ? S.tasks.map((t) => {
+      const st = T[t.id]; const lbl = t.done ? 'Done' : !st ? 'Start' : now < st ? 'Wait…' : 'Claim';
+      return `<div class="tk">${ico('#f5b301', '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>')}<div class="m"><b>${esc(t.title)}</b><span class="rw">+${usd(t.reward, 3)}</span></div>
+      <button class="pill" type="button" data-a="task" data-v="${t.id}" ${t.done || (st && now < st) ? 'disabled' : ''}>${lbl}</button></div>`;
+    }).join('') : '<div class="card mut">No partner tasks right now. Check back soon.</div>');
 };
+const COPY = '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
 V.deposit = () => {
-  const s = S.settings, m = F.dm || 'TON', ton = m === 'TON';
-  const addr = ton ? s.ton_address : s.usdt_address, qr = ton ? s.ton_qr_url : s.usdt_qr_url;
+  const s = S.settings, m = F.dm;
+  if (!m) return `<div class="hd"><h2>Deposit</h2><span class="bp">${usd(total(), 3)}</span></div>
+  <button type="button" class="gw" data-a="dm" data-v="TON"><div class="ci" style="background:#0098ea"><svg viewBox="0 0 56 56" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M8 12h40L28 46z"/><path d="M28 12v34"/></svg></div><div class="m"><b>TON Network</b><small>Min ${usd(s.min_deposit)}</small></div><span class="tag bl">1-TAP</span></button>
+  <button type="button" class="gw" data-a="dm" data-v="USDT_BEP20"><div class="ci" style="background:#26a17b">T</div><div class="m"><b>USDT BEP20</b><small>Min ${usd(s.min_deposit)}</small></div><span class="tag ok">AUTO</span></button>
+  <div class="info">Pick a gateway, send the funds to the address shown, then submit your Tx Hash. Deposits are credited after review.</div>`;
+  const ton = m === 'TON', addr = ton ? s.ton_address : s.usdt_address, qr = ton ? s.ton_qr_url : s.usdt_qr_url;
   const img = qr || (addr ? 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=' + encodeURIComponent(addr) : '');
-  return `<h3 style="margin-top:4px">Deposit</h3><div class="seg"><button type="button" class="${ton ? 'on' : ''}" data-a="dm" data-v="TON">TON Network</button><button type="button" class="${ton ? '' : 'on'}" data-a="dm" data-v="USDT_BEP20">USDT BEP20</button></div>
-  <div class="glass">${addr ? `${img ? `<img class="qr" src="${esc(img)}" alt="QR code">` : ''}<label>Wallet address</label><div class="addr">${esc(addr)}</div><button class="btn ghost" type="button" data-a="copy" data-v="${esc(addr)}">Copy address</button>` : '<div class="note" style="margin:0">Deposits are not available yet. Please check back soon.</div>'}</div>
-  <div class="glass"><label>Amount (USD) · minimum ${usd(s.min_deposit)}</label><input id="f_amt" type="number" inputmode="decimal" placeholder="0.00">
+  return `<button type="button" class="back" data-a="dback">← Back</button><div class="hd"><h2>${ton ? 'TON Network' : 'USDT BEP20'}</h2></div>
+  <div class="card">${addr ? `${img ? `<img class="qr" src="${esc(img)}" alt="QR code">` : ''}<label>Wallet address</label><div class="addr"><span>${esc(addr)}</span><button type="button" class="ic" data-a="copy" data-v="${esc(addr)}" aria-label="Copy">${COPY}</button></div>` : '<div class="warn" style="margin:0">This gateway is not available yet. Please check back soon.</div>'}</div>
+  <div class="card"><label>Amount (USD) · minimum ${usd(s.min_deposit)}</label><input id="f_amt" type="number" inputmode="decimal" placeholder="0.00">
   <label>Tx Hash / Memo</label><input id="f_tx" placeholder="Paste your transaction hash"><button class="btn" type="button" data-a="pay" ${addr ? '' : 'disabled'}>I have paid</button></div>`;
 };
 V.withdraw = () => {
   const s = S.settings, u = S.user, m = F.wm || 'USDT_BEP20', ok = u.total_deposited >= s.min_deposit;
-  return `<h3 style="margin-top:4px">Withdraw</h3><div class="note">${ok ? `Minimum withdrawal ${usd(s.min_withdraw)} · fee ${s.withdraw_fee}%.` : `To withdraw you need a confirmed deposit of at least ${usd(s.min_deposit)}. Confirmed so far: ${usd(u.total_deposited)}.`}</div>
-  <div class="glass"><div class="mut">Withdrawable balance</div><div class="big">${usd(u.balance)}</div></div>
-  <div class="seg"><button type="button" class="${m === 'USDT_BEP20' ? 'on' : ''}" data-a="wm" data-v="USDT_BEP20">USDT BEP20</button><button type="button" class="${m === 'USDT_TON' ? 'on' : ''}" data-a="wm" data-v="USDT_TON">USDT TON</button></div>
-  <div class="glass"><label>Wallet address</label><input id="f_addr" placeholder="Your wallet address"><label>Amount (USD)</label><input id="f_wamt" type="number" inputmode="decimal" placeholder="0.00">
-  <div class="mut" id="feeinfo" style="margin-bottom:12px">Fee: $0.00 · You receive: $0.00</div><button class="btn" type="button" data-a="wd">Withdraw</button></div>`;
+  return `<div class="hd"><h2>Withdraw</h2><span class="bp">${usd(u.balance, 3)}</span></div>
+  <div class="info">Withdrawals are reviewed manually and sent to your wallet after approval.</div>
+  ${ok ? '' : `<div class="warn">A confirmed deposit of at least ${usd(s.min_deposit)} is required to withdraw. Confirmed so far: ${usd(u.total_deposited)}.</div>`}
+  <div class="stats"><div><small>Minimum</small><b>${usd(s.min_withdraw)}</b></div><div><small>Fee</small><b>${s.withdraw_fee}%</b></div><div><small>Withdrawable</small><b>${usd(u.balance)}</b></div></div>
+  <div class="card"><label>Method</label><div class="seg"><button type="button" class="${m === 'USDT_BEP20' ? 'on' : ''}" data-a="wm" data-v="USDT_BEP20">USDT BEP20</button><button type="button" class="${m === 'USDT_TON' ? 'on' : ''}" data-a="wm" data-v="USDT_TON">USDT TON</button></div>
+  <label>Wallet address</label><input id="f_addr" placeholder="Your wallet address"><label>Amount (USD)</label><div class="amt"><input id="f_wamt" type="number" inputmode="decimal" placeholder="0.00"><button type="button" data-a="max">MAX</button></div>
+  <div class="brk"><div><span>You receive</span><b id="rcv">$0.00</b></div><div><span>Network fee</span><b id="nfee">$0.00</b></div><div><span>Total deducted</span><b id="ded">$0.00</b></div></div>
+  <button class="btn" type="button" data-a="wd">Withdraw</button></div>`;
 };
 V.referral = () => {
   const u = S.user, link = `https://t.me/${S.settings.bot_username}?start=ref_${u.tg_id}`;
-  return `<h3 style="margin-top:4px">Invite friends</h3><div class="hero"><div class="lbl">Friends invited</div><div class="big">${u.referral_count}</div><div class="sub">Earned from referrals: ${usd(u.referral_earned)}</div></div>
-  <div class="glass"><small>You get ${usd(S.settings.referral_bonus)} for every friend who joins, plus ${S.settings.referral_commission}% of each card they buy.</small>
-  <div class="addr" style="margin-top:12px">${esc(link)}</div><button class="btn ghost" type="button" data-a="copy" data-v="${esc(link)}">Copy link</button><div style="height:10px"></div><button class="btn" type="button" data-a="share" data-v="${esc(link)}">Share in Telegram</button></div>`;
+  return `<div class="hd"><h2>Referral</h2></div><div class="hero"><div class="lbl">Friends invited</div><div class="big">${u.referral_count}</div><div class="sub">Earned from referrals: ${usd(u.referral_earned)}</div></div>
+  <div class="card"><small>You get ${usd(S.settings.referral_bonus)} for every friend who joins, plus ${S.settings.referral_commission}% of each card they buy.</small>
+  <div class="addr"><span>${esc(link)}</span><button type="button" class="ic" data-a="copy" data-v="${esc(link)}" aria-label="Copy">${COPY}</button></div>
+  <button class="btn" type="button" data-a="share" data-v="${esc(link)}">Share in Telegram</button></div>`;
 };
 
 /* ---------- render ---------- */
@@ -236,9 +280,9 @@ function tick() {
 }
 setInterval(tick, 1000);
 function feeCalc() {
-  const i = $('#f_wamt'), o = $('#feeinfo'); if (!i || !o) return;
+  const i = $('#f_wamt'); if (!i) return;
   const a = +i.value || 0, f = a * S.settings.withdraw_fee / 100;
-  o.textContent = `Fee: ${usd(f)} · You receive: ${usd(Math.max(0, a - f))}`;
+  $('#rcv').textContent = usd(Math.max(0, a - f)); $('#nfee').textContent = usd(f); $('#ded').textContent = usd(a);
 }
 document.addEventListener('input', (e) => {
   if (e.target.id === 'f_wamt') feeCalc();
@@ -253,12 +297,20 @@ function loadAds() {
   s.id = 'mt'; s.src = '//libtl.com/sdk.js'; s.dataset.zone = z; s.dataset.sdk = 'show_' + z;
   document.head.appendChild(s);
 }
+async function interstitial() { // 5th-tap ad: no reward, silently skipped if the SDK isn't ready
+  const z = S && S.settings.monetag_zone_id;
+  const fn = /^\d+$/.test(z || '') && window['show_' + z];
+  if (typeof fn !== 'function' || adShowing || busy || !$('#modal').hidden) return;
+  adShowing = true; try { await fn(); } catch (e) {} adShowing = false;
+}
 
 /* ---------- actions ---------- */
 const A = {
   go: (t) => { keep(); tab = t.dataset.v; render(); window.scrollTo(0, 0); },
-  dm: (t) => { keep(); F.dm = t.dataset.v; render(); },
+  dm: (t) => { keep(); F.dm = t.dataset.v; render(); window.scrollTo(0, 0); },
+  dback: () => { delete F.dm; render(); },
   wm: (t) => { keep(); F.wm = t.dataset.v; render(); },
+  max: () => { const i = $('#f_wamt'); i.value = (+S.user.balance || 0).toFixed(4); feeCalc(); },
   copy: async (t) => {
     const v = t.dataset.v;
     try { await navigator.clipboard.writeText(v); toast('Copied', 'ok'); }
@@ -271,12 +323,12 @@ const A = {
     const u = 'https://t.me/share/url?url=' + encodeURIComponent(t.dataset.v) + '&text=' + encodeURIComponent('Mine daily crypto rewards with tonXcrypto!');
     if (tg && tg.openTelegramLink) tg.openTelegramLink(u); else window.open(u, '_blank');
   },
+  gift0: () => { G.step = 1; G.taps = 3; render(); },
+  gift: () => { G.taps--; G.shake = true; if (G.taps <= 0) G.step = 2; render(); G.shake = false; },
   claim: (t) => {
     const name = ($('#f_bname').value || '').trim();
     if (!name) return toast('Enter a name for your card', 'err');
-    const c = $('#bcard'); if (c) { c.classList.remove('reveal'); c.classList.add('pop'); }
-    t.disabled = true;
-    setTimeout(() => { t.disabled = false; run(t, 'claim-bronze', { name }, 'Bronze card claimed'); }, 450);
+    run(t, 'claim-bronze', { name }, 'Bronze card claimed');
   },
   collect: (t) => run(t, 'collect', {}, 'Collected'),
   buy: async (t) => {
@@ -286,45 +338,36 @@ const A = {
     }
   },
   ad: async (t) => {
-    if (busy) return;
+    if (busy || adShowing) return;
     const fn = window['show_' + S.settings.monetag_zone_id];
     if (typeof fn !== 'function') return toast('Ad is not ready yet. Try again in a moment.', 'err');
-    t.disabled = true; t.textContent = 'Loading ad…';
-    try { await fn(); } catch (e) { toast('Ad was not completed', 'err'); render(); return; }
-    await run(null, 'watch-ad', {}, 'Reward added'); render();
+    t.disabled = true; t.textContent = '…'; adShowing = true;
+    try { await fn(); } catch (e) { adShowing = false; toast('Ad was not completed', 'err'); render(); return; }
+    adShowing = false; await run(null, 'watch-ad', {}, 'Reward added'); render();
   },
   task: async (t) => {
     if (busy) return;
-    const task = S.tasks.find((x) => x.id == t.dataset.v); if (!task) return;
-    if (tg && tg.openLink) tg.openLink(task.url); else window.open(task.url, '_blank');
-    t.disabled = true; t.textContent = 'Verifying…';
-    await new Response(() => {}, {status: 200}); // placeholder
-    await new Promise((r) => setTimeout(r, 6000));
-    await run(null, 'task-complete', { taskId: task.id }, 'Task reward added'); render();
+    const id = +t.dataset.v, task = S.tasks.find((x) => x.id === id); if (!task) return;
+    if (!T[id]) {
+      if (tg && tg.openLink) tg.openLink(task.url); else window.open(task.url, '_blank');
+      T[id] = Date.now() + 6000; setTimeout(render, 6100); render();
+    } else if (Date.now() >= T[id]) {
+      await run(null, 'task-complete', { taskId: id }, 'Task reward added'); delete T[id]; render();
+    }
   },
   pay: (t) => run(t, 'deposit-request', { amount: $('#f_amt').value, method: F.dm || 'TON', txHash: $('#f_tx').value }, 'Deposit submitted'),
   wd: (t) => run(t, 'withdraw-request', { amount: $('#f_wamt').value, method: F.wm || 'USDT_BEP20', address: $('#f_addr').value }, 'Withdrawal requested')
 };
-
-// 5th Tap Ad Trigger Logic
 document.addEventListener('click', (e) => {
-  tapCount++;
-  if (tapCount % 5 === 0) {
-    const z = S && S.settings && S.settings.monetag_zone_id;
-    const popFn = z && window['show_' + z];
-    if (typeof popFn === 'function') {
-      try { popFn(); } catch (err) {}
-    }
-  }
-
-  const t = e.target.closest('[data-a]');
-  if (!t || t.disabled || !A[t.dataset.a]) return;
-  hap(); A[t.dataset.a](t);
+  const t = e.target.closest('[data-a]'), a = t && t.dataset.a;
+  if (!t || t.disabled || !A[a]) return;
+  hap(); A[a](t);
+  if (a !== 'ad' && AD_EVERY && ++taps % AD_EVERY === 0) setTimeout(interstitial, 400);
 });
 
 (async function init() {
   try { S = await api('init'); S.at = Date.now(); render(); }
-  catch (e) { $('#app').innerHTML = `<div class="glass" style="margin-top:30vh;text-align:center"><b>Could not load</b><br><small>${esc(e.message)}</small><div style="height:12px"></div><button class="btn" type="button" onclick="location.reload()">Try again</button></div>`; }
+  catch (e) { $('#app').innerHTML = `<div class="card" style="margin-top:30vh;text-align:center"><b>Could not load</b><small>${esc(e.message)}</small><div style="height:12px"></div><button class="btn" type="button" onclick="location.reload()">Try again</button></div>`; }
   finally { const sp = $('#splash'); if (sp) { sp.classList.add('hide'); setTimeout(() => sp.remove(), 600); } }
 })();
 </script>
