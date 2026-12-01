@@ -101,8 +101,9 @@ const pending = (c, now) => Math.max(0, Math.min(now, c.expires) - c.last) / DAY
 const today = () => new Date().toISOString().slice(0, 10);
 
 async function view(id, extra = {}) {
-  const [u, s, t] = await Promise.all([
+  const [u, s, t, wds] = await Promise.all([
     getUser(id), getSettings(), db.from('tasks').select('*').eq('active', true).order('id'),
+    db.from('withdrawals').select('*').eq('tg_id', id).order('id', { ascending: false }).limit(20),
   ]);
   const now = Date.now();
   const cards = (u.cards || []).filter((c) => c.last < c.expires);
@@ -121,6 +122,7 @@ async function view(id, extra = {}) {
     serverTime: now,
     settings: s,
     tasks: (t.data || []).map((x) => ({ ...x, done: (u.done_tasks || []).includes(x.id) })),
+    withdrawals: wds.data || [],
     catalog: CARDS,
     ...extra,
   };

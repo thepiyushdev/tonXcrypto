@@ -96,6 +96,11 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;st
 #splash .bar i{display:block;height:100%;width:40%;border-radius:9px;background:#fff;animation:ld 1.2s ease-in-out infinite}
 @keyframes ld{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.wh{background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:10px;box-shadow:var(--sh)}
+.wh-top{display:flex;align-items:center;gap:12px}.wh-mid{flex:1;min-width:0}.wh-mid b{display:block;font-size:15px}
+.wh-r{text-align:right;flex-shrink:0}.wh-amt{font-weight:800;font-size:16px;display:block;margin-bottom:4px}
+.wh-bot{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mut)}
+.st-p{background:#e0eeff;color:#0066e6}.st-ok{background:#dcfce7;color:#15803d}.st-no{background:#ffe4e6;color:#e11d48}
 </style>
 </head>
 <body>
@@ -254,7 +259,8 @@ V.withdraw = () => {
   <div class="card"><label>Method</label><div class="seg"><button type="button" class="${m === 'USDT_BEP20' ? 'on' : ''}" data-a="wm" data-v="USDT_BEP20">USDT BEP20</button><button type="button" class="${m === 'USDT_TON' ? 'on' : ''}" data-a="wm" data-v="USDT_TON">USDT TON</button></div>
   <label>Wallet address</label><input id="f_addr" placeholder="Your wallet address"><label>Amount (USD)</label><div class="amt"><input id="f_wamt" type="number" inputmode="decimal" placeholder="0.00"><button type="button" data-a="max">MAX</button></div>
   <div class="brk"><div><span>You receive</span><b id="rcv">$0.00</b></div><div><span>Network fee</span><b id="nfee">$0.00</b></div><div><span>Total deducted</span><b id="ded">$0.00</b></div></div>
-  <button class="btn" type="button" data-a="wd">Withdraw</button></div>`;
+  <button class="btn" type="button" data-a="wd">Withdraw</button></div>
+  <h3>Withdrawal history</h3>${(S.withdrawals && S.withdrawals.length) ? S.withdrawals.map((w) => {const ton = w.method === "USDT_TON";const ico = ton ? `<div class="ci" style="background:#0098ea"><svg viewBox="0 0 56 56" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><path d="M8 12h40L28 46z"/><path d="M28 12v34"/></svg></div>` : `<div class="ci" style="background:#26a17b">T</div>`;const addr = String(w.address || ""); const shortAddr = addr.length > 16 ? addr.slice(0, 8) + "…" + addr.slice(-6) : addr;const stCls = w.status === "approved" ? "st-ok" : w.status === "rejected" ? "st-no" : "st-p";const stTxt = w.status === "approved" ? "✓ SUCCESSFUL" : w.status === "rejected" ? "✕ REJECTED" : "◌ PROCESSING";return `<div class="wh"><div class="wh-top">${ico}<div class="wh-mid"><b>${esc(String(w.method || "").replace("_", " "))} withdrawal</b><small>${esc(shortAddr)}</small></div><div class="wh-r"><span class="wh-amt">-${usd(w.amount)}</span><span class="tag ${stCls}">${stTxt}</span></div></div><div class="wh-bot">${new Date(w.created_at).toLocaleString()} · fee ${usd(w.fee)}</div></div>`;}).join("") : `<div class="card mut">No withdrawals yet.</div>`}`;
 };
 V.referral = () => {
   const u = S.user, link = `https://t.me/${S.settings.bot_username}?start=ref_${u.tg_id}`;
